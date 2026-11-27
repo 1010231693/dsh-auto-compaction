@@ -25,6 +25,7 @@
 - **时间线五种样式**：火种刻度（默认）、胶囊流、环相、静默刻度、比例柱，可在设置页切换并实时预览；五种样式共用同一套节距与降级规则，压缩次数多时表现一致。
 
 <p align="center"><img src="packages/dsh-auto-compaction/assets/screenshot-timeline.png" width="620" alt="压缩时间线：设置开关与「压缩」页签主从视图"></p>
+
 ## 更新
 
 - **0.5.0**：插件语言适配英文界面，压缩模板也会同步适配语言。
