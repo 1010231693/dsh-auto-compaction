@@ -28,9 +28,9 @@
 
 ## Changelog
 
+- **0.6.0**: the plugin UI and messages now follow all eight DSH interface languages (Chinese, English, Japanese, Spanish, French, German, Russian, Portuguese), switching automatically with the interface.
 - **0.5.1**: fixed the HTTP 405 that broke the settings panel after a DSH upgrade; the plugin now adapts to both new and old DSH automatically, with no manual selection.
 - **0.5.0**: the plugin UI now follows an English DSH interface, and the summary template follows the language too.
-- **0.4.0**: five looks for the compaction timeline, switchable in settings with a live preview: ember ticks (default, beads before the time like a log rail), capsule flow (newest one solid orange, largest click target), phase rings (arc length = share of the window at trigger), quiet ticks (only the rail, ticks and time; hover for duration and length), proportional bars (bar length = context share at trigger, summary length on the right). The settings section became one top-level heading with two parallel sub-sections. Also fixed preview/real-timeline mismatch, capsule overflow and scattered unsaved-field markers.
 
 ## Trigger formula
 

@@ -119,11 +119,18 @@ function normalizeDocFontSize(value) {
  * card are both node-side, so the choice travels through settings.json; an
  * unknown or missing value means "Chinese", the only language that existed
  * before the switch, and it is what a headless install keeps using.
+ *
+ * Only two summary templates ship (Chinese and English), so the eight UI
+ * languages collapse to a template choice: Chinese -> Chinese, everything
+ * else -> English. This keeps the engine package unchanged while giving every
+ * non-Chinese interface an English summary instruction instead of a Chinese one.
  */
 function normalizeUiLocale(value) {
-  const text = typeof value === "string" ? value.trim().toLowerCase() : "";
-  if (text.startsWith("en")) return "en";
-  if (text.startsWith("zh")) return "zh";
+  const text = typeof value === "string" ? value.trim().toLowerCase().replace(/_/g, "-") : "";
+  if (!text) return "";
+  const primary = text.split("-")[0];
+  if (primary === "zh") return "zh";
+  if (["en", "ja", "es", "fr", "de", "ru", "pt"].includes(primary)) return "en";
   return "";
 }
 

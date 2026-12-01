@@ -427,6 +427,56 @@ test("an English UI renders the settings page in English", () => {
   assert.match(textOf(renderSection(SAVED)), /启用插件/);
 });
 
+test("a Japanese UI renders the settings page in Japanese", () => {
+  enableLocale("ja");
+  try {
+    const text = textOf(renderSection(SAVED));
+    assert.match(text, /プラグインを有効化/);
+    assert.match(text, /圧縮タイムライン/);
+    assert.match(text, /圧縮の仕組み/);
+    assert.doesNotMatch(text, /启用插件/);
+    assert.doesNotMatch(text, /它是怎么压缩的/);
+  } finally {
+    enableLocale("zh");
+  }
+  assert.match(textOf(renderSection(SAVED)), /启用插件/);
+});
+
+test("a Spanish UI renders the settings page in Spanish", () => {
+  enableLocale("es");
+  try {
+    const text = textOf(renderSection(SAVED));
+    assert.match(text, /Habilitar plugin/);
+    assert.match(text, /Línea de tiempo de compresión/);
+    assert.doesNotMatch(text, /启用插件/);
+  } finally {
+    enableLocale("zh");
+  }
+});
+
+test("a BCP47 locale tag selects its primary language", () => {
+  enableLocale("pt-BR");
+  try {
+    const text = textOf(renderSection(SAVED));
+    assert.match(text, /Ativar plugin/);
+    assert.match(text, /Linha do tempo da compactação/);
+    assert.doesNotMatch(text, /启用插件/);
+  } finally {
+    enableLocale("zh");
+  }
+});
+
+test("an unsupported locale falls back to English, not Chinese", () => {
+  enableLocale("ko");
+  try {
+    const text = textOf(renderSection(SAVED));
+    assert.match(text, /Enable plugin/);
+    assert.doesNotMatch(text, /启用插件/);
+  } finally {
+    enableLocale("zh");
+  }
+});
+
 test("an English timeline counts English words only", () => {
   const event = Object.assign({}, CHAIN_EVENTS[2], { cjk: 100, words: 1204 });
   enableLocale("en");
@@ -527,7 +577,7 @@ test("no bare Chinese literal is left outside the dictionary", () => {
   let inDictionary = false;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
-    if (!inDictionary && line.includes("var EN = {")) { inDictionary = true; continue; }
+    if (!inDictionary && /var (EN|JA|ES|FR|DE|RU|PT) = \{/.test(line)) { inDictionary = true; continue; }
     if (inDictionary) {
       if (/^\s{4}\};$/.test(line)) inDictionary = false;
       continue;
