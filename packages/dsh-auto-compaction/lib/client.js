@@ -370,7 +370,6 @@ window.__ModuleLoader__.load({
       };
     }
     function loadDisplayStyle(connection) {
-      if (!connection || !connection.rpc || typeof connection.rpc.call !== "function") return;
       call(connection, "get").then(function (value) {
         if (value && typeof value === "object") publishDisplayStyle(value.displayStyle);
       }).catch(function () { /* keep the default orbit */ });
@@ -415,7 +414,6 @@ window.__ModuleLoader__.load({
       };
     }
     function loadTimelinePrefs(connection) {
-      if (!connection || !connection.rpc || typeof connection.rpc.call !== "function") return;
       call(connection, "get").then(function (value) {
         if (value && typeof value === "object") publishTimelinePrefs(value);
       }).catch(function () { /* keep the current prefs */ });
@@ -450,7 +448,6 @@ window.__ModuleLoader__.load({
       return docFontSize;
     }
     function persistDocFontSize(connection) {
-      if (!connection || !connection.rpc || typeof connection.rpc.call !== "function") return;
       call(connection, "pref", { docFontSize: docFontSize }).catch(function () { /* keep the local size */ });
     }
     function adjustDocFontSize(connection, delta) {
@@ -459,7 +456,6 @@ window.__ModuleLoader__.load({
       return docFontSize;
     }
     function loadDocFontSize(connection) {
-      if (!connection || !connection.rpc || typeof connection.rpc.call !== "function") return;
       call(connection, "get").then(function (value) {
         if (value && typeof value === "object" && value.docFontSize !== undefined) applyDocFontSize(value.docFontSize);
       }).catch(function () { /* keep the default */ });
@@ -493,6 +489,32 @@ window.__ModuleLoader__.load({
     }
     function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
 
+    /* Adaptive transport.
+     * Old DSH: `connection.rpc.call(channel, endpoint, payload, signal)`.
+     * New DSH: the rpc bridge returns HTTP 405 (the channel name is treated as
+     * a URL path), and the working route is `POST ./api/dsh-auto-compaction/<endpoint>`.
+     * We try rpc first, remember if it is broken, and fall back to fetch so the
+     * same bundle works on both hosts without a version check. */
+    var rpcBroken = false;
+
+    function unwrap(res) {
+      if (res && res.ok === false) throw new Error((res.error && res.error.message) || "RPC failed");
+      return res && typeof res === "object" && "value" in res ? res.value : res;
+    }
+
+    function callOverFetch(endpoint, body, signal) {
+      var url = "./api" + CHANNEL + "/" + endpoint;
+      return fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body || {}),
+        signal: signal,
+      }).then(function (response) {
+        if (!response.ok) throw new Error("transport failure for " + url + ": HTTP " + response.status);
+        return response.json();
+      }).then(unwrap);
+    }
+
     function call(connection, endpoint, payload, timeoutMs) {
       var signal;
       try {
@@ -500,9 +522,26 @@ window.__ModuleLoader__.load({
           signal = AbortSignal.timeout(typeof timeoutMs === "number" ? timeoutMs : 8000);
         }
       } catch (e) { signal = undefined; }
-      return Promise.resolve(connection.rpc.call(CHANNEL, endpoint, payload || {}, signal)).then(function (res) {
-        if (res && res.ok === false) throw new Error((res.error && res.error.message) || "RPC failed");
-        return res && typeof res === "object" && "value" in res ? res.value : res;
+      var body = payload || {};
+      var canRpc = !rpcBroken && connection && connection.rpc && typeof connection.rpc.call === "function";
+      if (!canRpc) return callOverFetch(endpoint, body, signal);
+      // Call rpc synchronously so callers that inspect side effects immediately
+      // still observe it; only the failure path is deferred through Promise.
+      var rpcResult;
+      try {
+        rpcResult = Promise.resolve(connection.rpc.call(CHANNEL, endpoint, body, signal));
+      } catch (rpcError) {
+        rpcBroken = true;
+        return callOverFetch(endpoint, body, signal);
+      }
+      return rpcResult.then(unwrap).catch(function (rpcError) {
+        // A dead/bridged rpc channel on new DSH fails once; after that go
+        // straight to fetch for the rest of the session.
+        rpcBroken = true;
+        if (typeof console !== "undefined" && console.warn) {
+          console.warn("[handoff-ui] rpc unavailable, switching to fetch transport", rpcError && rpcError.message);
+        }
+        return callOverFetch(endpoint, body, signal);
       });
     }
 
@@ -638,7 +677,7 @@ window.__ModuleLoader__.load({
       }, [connection]);
 
       React.useEffect(function () {
-        if (!connection || !sessionId) return undefined;
+        if (!sessionId) return undefined;
         var alive = true;
         var timer;
         function poll() {
@@ -1002,7 +1041,7 @@ window.__ModuleLoader__.load({
       var busy = busyState[0], setBusy = busyState[1];
 
       React.useEffect(function () {
-        if (!connection || !sessionId) return undefined;
+        if (!sessionId) return undefined;
         var alive = true;
         var timer;
         function poll() {
@@ -1017,7 +1056,6 @@ window.__ModuleLoader__.load({
       }, [connection, sessionId]);
 
       React.useEffect(function () {
-        if (!connection) { setPrefs({}); return undefined; }
         var alive = true;
         call(connection, "get").then(function (value) {
           if (alive) setPrefs(value && typeof value === "object" ? value : {});
@@ -1908,7 +1946,7 @@ window.__ModuleLoader__.load({
       }, []);
 
       React.useEffect(function () {
-        if (!connection || !sessionId || !prefs.enabled || prefs.position !== "chat") return undefined;
+        if (!sessionId || !prefs.enabled || prefs.position !== "chat") return undefined;
         var alive = true;
         var timer;
         function poll() {
@@ -2111,7 +2149,7 @@ window.__ModuleLoader__.load({
       var loaded = loadedState[0], setLoaded = loadedState[1];
 
       React.useEffect(function () {
-        if (!connection || !sessionId) return undefined;
+        if (!sessionId) return undefined;
         var alive = true;
         var timer;
         function poll() {
@@ -2287,10 +2325,6 @@ window.__ModuleLoader__.load({
       // Which presets exist and which of them this plugin's patch reaches is
       // DSH's answer, not ours, so it is read fresh each time the section opens.
       React.useEffect(function () {
-        if (!connection) {
-          setScope({ loading: false, error: t("连接服务不可用"), value: null });
-          return undefined;
-        }
         var alive = true;
         setScope(function (previous) { return { loading: true, error: "", value: previous.value }; });
         call(connection, "scope").then(function (value) {
@@ -2305,7 +2339,6 @@ window.__ModuleLoader__.load({
 
       React.useEffect(function () {
         var alive = true;
-        if (!connection) { setStatus({ loading: false, error: t("连接服务不可用"), saving: false, saved: false }); return; }
         call(connection, "get").then(function (value) {
           if (!alive) return;
           setSettings(value); setDraft(value);
@@ -2757,9 +2790,7 @@ window.__ModuleLoader__.load({
             var active = publishLocale(snapshot && snapshot.active);
             if (active !== mirrored) {
               mirrored = active;
-              if (connection && connection.rpc && typeof connection.rpc.call === "function") {
-                call(connection, "pref", { uiLocale: active }).catch(function () { /* engine keeps the last language */ });
-              }
+              call(connection, "pref", { uiLocale: active }).catch(function () { /* engine keeps the last language */ });
             }
             return active;
           };

@@ -431,123 +431,176 @@ export function apply(ctx, config = {}) {
     }
   });
 
-  ctx.inject(["connection"], (scope) => {
+  /* One dispatcher for the settings endpoints, shared by both host transports.
+   * Old DSH exposes `connection.rpc.call/handle`; new DSH bridges plugin calls
+   * through `connection.fetch.register` + browser `fetch('./api/...')`. Both
+   * transports carry the same JSON `{ok, value}` / `{ok:false, error}` shape,
+   * so the business logic below stays identical — we only mount two shells. */
+  async function dispatch(endpoint, payload) {
     try {
-      const connection = scope.root?.connection ?? scope.connection;
-      if (connection === undefined) {
-        ctx.logger?.warn?.("[handoff-ui] no connection service; settings RPC unavailable");
-        return;
+      if (endpoint === "status") {
+        // A switched-off plugin leaves no live status behind; hide any
+        // sidecar left over from a compaction that ran before the switch.
+        if (readSettings()?.enabled === false) return { ok: true, value: null };
+        return { ok: true, value: readStatus(String(payload?.sessionId ?? "")) ?? null };
       }
-      const dispose = connection.rpc.handle(CHANNEL, async (endpoint, payload) => {
-        try {
-          if (endpoint === "status") {
-            // A switched-off plugin leaves no live status behind; hide any
-            // sidecar left over from a compaction that ran before the switch.
-            if (readSettings()?.enabled === false) return { ok: true, value: null };
-            return { ok: true, value: readStatus(String(payload?.sessionId ?? "")) ?? null };
-          }
-          if (endpoint === "history") {
-            const sessionId = String(payload?.sessionId ?? "");
-            return {
-              ok: true,
-              value: { sessionId, events: readHistory(sessionId, Number(payload?.limit)) },
-            };
-          }
-          if (endpoint === "get") {
-            return { ok: true, value: await settingsView(readSettings() ?? seeded) };
-          }
-          if (endpoint === "set") {
-            // The settings page owns every field except the document font size
-            // and the UI locale, which are adjusted elsewhere; carrying the
-            // stored values keeps a save from silently resetting them.
-            const next = sanitize({ ...settingsPayload(readSettings() ?? {}), ...payload });
-            trace("set " + JSON.stringify(next));
-            writeSettings(ctx, next);
-            // No rewriting of preset files: the engine applies the switch and
-            // the scope per preset at decision time, so a save is live at the
-            // next idle check and uninstalling still leaves nothing behind.
-            return { ok: true, value: await settingsView(next) };
-          }
-          if (endpoint === "pref") {
-            // Single-field UI preference (the document font size and the UI
-            // language), merged into the stored settings so it survives a
-            // restart without the caller having to replay fields it does not own.
-            const stored = readSettings() ?? seeded;
-            const patch = settingsPayload(stored);
-            const before = JSON.stringify(patch);
-            if (payload?.docFontSize !== undefined) patch.docFontSize = payload.docFontSize;
-            if (payload?.uiLocale !== undefined) patch.uiLocale = payload.uiLocale;
-            const next = sanitize(patch);
-            // The client mirrors the language on every start; rewriting an
-            // unchanged file would just churn the engine's mtime cache.
-            if (JSON.stringify(patch) !== before) {
-              trace("pref " + JSON.stringify({ docFontSize: next.docFontSize, uiLocale: next.uiLocale }));
-              writeSettings(ctx, next);
-            }
-            return {
-              ok: true,
-              value: {
-                docFontSize: normalizeDocFontSize(next.docFontSize),
-                uiLocale: normalizeUiLocale(next.uiLocale) || "zh",
-                activeTemplateFile: effectiveTemplateFile(normalizeUiLocale(next.uiLocale) || "zh", next.templateFile),
-              },
-            };
-          }
-          if (endpoint === "fix" || endpoint === "ackHint") {
-            // One-click repair from the failure dialog. Merged into the stored
-            // settings so the dialog never overwrites fields it does not own.
-            const stored = readSettings() ?? seeded;
-            const patch = settingsPayload(stored);
-            if (endpoint === "fix") {
-              patch.midTaskEnabled = true;
-              const tokens = Number(payload?.tokens);
-              if (payload?.action === "raise" && Number.isInteger(tokens) && tokens >= MIN_MID_TASK_TRIGGER) {
-                patch.midTaskTriggerTokens = tokens;
-              }
-            } else if (payload?.suppress === true) {
-              patch.suppressFailureHint = true;
-            }
-            patch.hintClearedAt = Date.now();
-            const next = sanitize(patch);
-            trace(endpoint + " " + JSON.stringify({ action: payload?.action, tokens: payload?.tokens, suppress: payload?.suppress }));
-            writeSettings(ctx, next);
-            return { ok: true, value: await settingsView(next) };
-          }
-          if (endpoint === "scope") {
-            const stored = readSettings() ?? seeded;
-            try {
-              const inventory = await presetInventory(ctx, stored);
-              return {
-                ok: true,
-                value: {
-                  enabled: stored.enabled !== false,
-                  scope: stored.scope === "preset" ? "preset" : "global",
-                  source: "bundle-patch",
-                  ...inventory,
-                },
-              };
-            } catch (error) {
-              const message = error instanceof Error ? error.message : String(error);
-              trace("scope inventory failed: " + message);
-              return { ok: false, error: { code: "auto-compaction/scope-unknown", message } };
-            }
-          }
-          if (endpoint === "open") {
-            trace("open " + JSON.stringify(payload));
-            const stored = readSettings() ?? seeded;
-            const fallback = effectiveTemplateFile(normalizeUiLocale(stored.uiLocale) || "zh", stored.templateFile);
-            return await handleOpen(ctx, String(payload?.kind ?? "file") + ":" + Date.now(), String(payload?.path ?? "") || fallback);
-          }
-          return { ok: false, error: { code: "auto-compaction/bad-request", message: "unknown endpoint: " + String(endpoint) } };
-        } catch (error) {
-          return { ok: false, error: { code: "auto-compaction/failed", message: error instanceof Error ? error.message : String(error) } };
+      if (endpoint === "history") {
+        const sessionId = String(payload?.sessionId ?? "");
+        return {
+          ok: true,
+          value: { sessionId, events: readHistory(sessionId, Number(payload?.limit)) },
+        };
+      }
+      if (endpoint === "get") {
+        return { ok: true, value: await settingsView(readSettings() ?? seeded) };
+      }
+      if (endpoint === "set") {
+        // The settings page owns every field except the document font size
+        // and the UI locale, which are adjusted elsewhere; carrying the
+        // stored values keeps a save from silently resetting them.
+        const next = sanitize({ ...settingsPayload(readSettings() ?? {}), ...payload });
+        trace("set " + JSON.stringify(next));
+        writeSettings(ctx, next);
+        // No rewriting of preset files: the engine applies the switch and
+        // the scope per preset at decision time, so a save is live at the
+        // next idle check and uninstalling still leaves nothing behind.
+        return { ok: true, value: await settingsView(next) };
+      }
+      if (endpoint === "pref") {
+        // Single-field UI preference (the document font size and the UI
+        // language), merged into the stored settings so it survives a
+        // restart without the caller having to replay fields it does not own.
+        const stored = readSettings() ?? seeded;
+        const patch = settingsPayload(stored);
+        const before = JSON.stringify(patch);
+        if (payload?.docFontSize !== undefined) patch.docFontSize = payload.docFontSize;
+        if (payload?.uiLocale !== undefined) patch.uiLocale = payload.uiLocale;
+        const next = sanitize(patch);
+        // The client mirrors the language on every start; rewriting an
+        // unchanged file would just churn the engine's mtime cache.
+        if (JSON.stringify(patch) !== before) {
+          trace("pref " + JSON.stringify({ docFontSize: next.docFontSize, uiLocale: next.uiLocale }));
+          writeSettings(ctx, next);
         }
-      });
-      scope.effect(() => dispose, "auto-compaction settings rpc");
-      trace("rpc ready on " + CHANNEL);
-      ctx.logger?.info?.("[handoff-ui] settings RPC ready on " + CHANNEL);
+        return {
+          ok: true,
+          value: {
+            docFontSize: normalizeDocFontSize(next.docFontSize),
+            uiLocale: normalizeUiLocale(next.uiLocale) || "zh",
+            activeTemplateFile: effectiveTemplateFile(normalizeUiLocale(next.uiLocale) || "zh", next.templateFile),
+          },
+        };
+      }
+      if (endpoint === "fix" || endpoint === "ackHint") {
+        // One-click repair from the failure dialog. Merged into the stored
+        // settings so the dialog never overwrites fields it does not own.
+        const stored = readSettings() ?? seeded;
+        const patch = settingsPayload(stored);
+        if (endpoint === "fix") {
+          patch.midTaskEnabled = true;
+          const tokens = Number(payload?.tokens);
+          if (payload?.action === "raise" && Number.isInteger(tokens) && tokens >= MIN_MID_TASK_TRIGGER) {
+            patch.midTaskTriggerTokens = tokens;
+          }
+        } else if (payload?.suppress === true) {
+          patch.suppressFailureHint = true;
+        }
+        patch.hintClearedAt = Date.now();
+        const next = sanitize(patch);
+        trace(endpoint + " " + JSON.stringify({ action: payload?.action, tokens: payload?.tokens, suppress: payload?.suppress }));
+        writeSettings(ctx, next);
+        return { ok: true, value: await settingsView(next) };
+      }
+      if (endpoint === "scope") {
+        const stored = readSettings() ?? seeded;
+        try {
+          const inventory = await presetInventory(ctx, stored);
+          return {
+            ok: true,
+            value: {
+              enabled: stored.enabled !== false,
+              scope: stored.scope === "preset" ? "preset" : "global",
+              source: "bundle-patch",
+              ...inventory,
+            },
+          };
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          trace("scope inventory failed: " + message);
+          return { ok: false, error: { code: "auto-compaction/scope-unknown", message } };
+        }
+      }
+      if (endpoint === "open") {
+        trace("open " + JSON.stringify(payload));
+        const stored = readSettings() ?? seeded;
+        const fallback = effectiveTemplateFile(normalizeUiLocale(stored.uiLocale) || "zh", stored.templateFile);
+        return await handleOpen(ctx, String(payload?.kind ?? "file") + ":" + Date.now(), String(payload?.path ?? "") || fallback);
+      }
+      return { ok: false, error: { code: "auto-compaction/bad-request", message: "unknown endpoint: " + String(endpoint) } };
+    } catch (error) {
+      return { ok: false, error: { code: "auto-compaction/failed", message: error instanceof Error ? error.message : String(error) } };
+    }
+  }
+
+  /* The browser half posts to `/api/dsh-auto-compaction/<endpoint>` on new DSH,
+   * so every endpoint needs a fetch route in addition to the legacy rpc channel. */
+  const FETCH_ENDPOINTS = ["status", "history", "get", "set", "pref", "fix", "ackHint", "scope", "open"];
+
+  ctx.inject(["connection"], (scope) => {
+    const connection = scope.root?.connection ?? scope.connection;
+    if (connection === undefined) {
+      ctx.logger?.warn?.("[handoff-ui] no connection service; settings transport unavailable");
+      return;
+    }
+
+    /* Legacy transport: DSH < new, connection.rpc.handle. */
+    try {
+      if (connection.rpc && typeof connection.rpc.handle === "function") {
+        const dispose = connection.rpc.handle(CHANNEL, (endpoint, payload) => dispatch(endpoint, payload));
+        scope.effect(() => dispose, "auto-compaction settings rpc");
+        trace("rpc ready on " + CHANNEL);
+        ctx.logger?.info?.("[handoff-ui] settings RPC ready on " + CHANNEL);
+      }
     } catch (error) {
       ctx.logger?.warn?.("[handoff-ui] RPC registration failed: " + (error instanceof Error ? error.message : String(error)));
+    }
+
+    /* New transport: DSH with the /api fetch gateway. */
+    try {
+      if (connection.fetch && typeof connection.fetch.register === "function") {
+        for (const endpoint of FETCH_ENDPOINTS) {
+          const path = "/api/dsh-auto-compaction/" + endpoint;
+          const handler = async (request) => {
+            try {
+              const contentType = String(request.headers?.get?.("content-type") ?? "").split(";", 1)[0].trim().toLowerCase();
+              if (contentType !== "application/json") {
+                return new Response("content type must be application/json", { status: 415 });
+              }
+              let payload;
+              try {
+                payload = await request.json();
+              } catch {
+                return new Response("body is not JSON", { status: 400 });
+              }
+              const result = await dispatch(endpoint, payload && typeof payload === "object" ? payload : {});
+              return Response.json(result);
+            } catch (error) {
+              return Response.json({ ok: false, error: { code: "auto-compaction/failed", message: error instanceof Error ? error.message : String(error), details: {} } });
+            }
+          };
+          const dispose = connection.fetch.register({
+            path,
+            methods: ["POST"],
+            requestBody: "buffered",
+            fetch: handler,
+          });
+          scope.effect(() => dispose, "auto-compaction settings fetch " + endpoint);
+        }
+        trace("fetch gateway ready on /api/dsh-auto-compaction");
+        ctx.logger?.info?.("[handoff-ui] settings fetch routes ready");
+      }
+    } catch (error) {
+      ctx.logger?.warn?.("[handoff-ui] fetch route registration failed: " + (error instanceof Error ? error.message : String(error)));
     }
   });
 }
