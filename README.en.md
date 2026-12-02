@@ -28,9 +28,9 @@
 
 ## Changelog
 
+- **0.6.1**: fixed repeated compaction failures with some models and relaxed the summary completeness checks.
 - **0.6.0**: the plugin UI and messages now follow all eight DSH interface languages (Chinese, English, Japanese, Spanish, French, German, Russian, Portuguese), switching automatically with the interface.
 - **0.5.1**: fixed the HTTP 405 that broke the settings panel after a DSH upgrade; the plugin now adapts to both new and old DSH automatically, with no manual selection.
-- **0.5.0**: the plugin UI now follows an English DSH interface, and the summary template follows the language too.
 
 ## Trigger formula
 

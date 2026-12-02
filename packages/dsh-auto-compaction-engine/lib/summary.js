@@ -10,6 +10,13 @@
 const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^\s*(#{2,3})\s+(.+?)\s*$/;
 
+/**
+ * Default floor for the "untitled but complete" escape hatch. A model that
+ * wrote a substantial checkpoint without using the template's Markdown
+ * headings should not be forced into the retry chain purely for formatting.
+ */
+const DEFAULT_UNTITLED_MIN_CHARS = 1_000;
+
 function normalizeHeading(text) {
   return String(text ?? "")
     .replace(/^#{2,3}\s*/, "")
@@ -17,6 +24,19 @@ function normalizeHeading(text) {
     .replace(/[*_`]/g, "")
     .replace(/[\s：:]+$/g, "")
     .trim();
+}
+
+/**
+ * Character-level key used only for comparing headings. Deliberately NOT
+ * semantic: it strips numbering, punctuation, whitespace and full/half-width
+ * differences so "1. 文件与代码：" and "文件与代码" compare equal. No fuzzy
+ * or edit-distance matching — an unrelated heading must never pass.
+ */
+function comparableHeading(text) {
+  return normalizeHeading(String(text ?? "").normalize("NFKC"))
+    .replace(/^\s*\d+[.、)]\s*/, "")
+    .replace(/[\s\u3000]+/g, "")
+    .replace(/[，。、；：！？…—–\-（）()【】\[\]「」『』《》〈〉,.;:!?~"'`·|/_\\+]/g, "");
 }
 
 function headingsIn(text) {
@@ -78,24 +98,50 @@ export function stripTruncationMarkers(text) {
  * Validate one generated handoff document against the template sections.
  * `ok` is false when a section is missing, the text ends on a bare heading,
  * or the model marked its own output as truncated.
+ *
+ * `options.allowUntitled` enables the escape hatch for models that write a
+ * complete checkpoint without using the template headings at all: it applies
+ * only when there are ZERO headings, the body reaches minUntitledChars and
+ * there is no truncation trace. A document with SOME headings is still held
+ * to the strict per-section check — a partially written checkpoint must not
+ * be silently committed.
  */
-export function validateSummary(text, expected = []) {
+export function validateSummary(text, expected = [], options = {}) {
   const headings = headingsIn(text);
-  const missing = expected.filter(
-    (section) => !headings.some((heading) => heading.includes(section) || section.includes(heading)),
-  );
   const truncated = looksTruncated(text);
   const endsWithHeading = /(?:^|\n)\s*#{2,3}\s+[^\n]*\s*$/.test(String(text ?? "").trimEnd());
+  const comparableHeadings = headings.map(comparableHeading);
+  const missing = expected.filter((section) => {
+    const wanted = comparableHeading(section);
+    if (wanted.length === 0) return false;
+    return !comparableHeadings.some(
+      (have) => have.length > 0 && (have.includes(wanted) || wanted.includes(have)),
+    );
+  });
+
+  const {
+    allowUntitled = false,
+    minUntitledChars = DEFAULT_UNTITLED_MIN_CHARS,
+  } = options;
+  const bodyLength = String(text ?? "").trim().length;
+  const untitledAccepted = allowUntitled
+    && headings.length === 0
+    && bodyLength >= minUntitledChars
+    && !truncated
+    && !endsWithHeading;
+  const effectiveMissing = untitledAccepted ? [] : missing;
+
   const reasons = [];
-  if (missing.length > 0) reasons.push(`missing sections: ${missing.join(", ")}`);
+  if (effectiveMissing.length > 0) reasons.push(`missing sections: ${effectiveMissing.join(", ")}`);
   if (truncated) reasons.push("truncation marker");
   if (endsWithHeading) reasons.push("ends on a heading");
   return {
-    ok: missing.length === 0 && !truncated && !endsWithHeading,
-    missing,
+    ok: effectiveMissing.length === 0 && !truncated && !endsWithHeading,
+    missing: effectiveMissing,
     truncated,
     endsWithHeading,
     reason: reasons.join("; "),
+    ...(untitledAccepted ? { untitledAccepted: true } : {}),
   };
 }
 

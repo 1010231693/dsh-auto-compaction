@@ -40,6 +40,11 @@ import {
 const LOG = "[handoff]";
 const MAX_SUMMARY_ATTEMPTS = 3;
 const MIN_SUMMARY_TOKENS = 8_192;
+// A model that writes a full checkpoint without using the template's Markdown
+// headings is accepted once the body reaches this length. Overridable through
+// settings.json (minUntitledChars) so weaker models can be tuned without a
+// release; allowUntitledSummary: false restores the strict heading check.
+const DEFAULT_UNTITLED_MIN_CHARS = 1_000;
 // A mid-turn compaction needs room for thinking, the summary output and the
 // tools envelope. 20k is the floor the settings page allows; the ceiling is
 // half the model window.
@@ -454,6 +459,24 @@ export default class HandoffCompaction extends BasicCompactionEngine {
     if (Number.isFinite(raw) && raw >= 1) return Math.max(MIN_SUMMARY_TOKENS, Math.floor(raw));
     const configured = Number(this.config.maxTokens);
     return Number.isFinite(configured) && configured >= 1 ? Math.floor(configured) : 20_000;
+  }
+
+  /**
+   * Options for the completeness check. Missing settings keep the relaxed
+   * behaviour on; an explicit false restores strict section matching. The
+   * character floor is clamped to a sane range so a bad hand-edit cannot
+   * silently accept a half-written checkpoint.
+   */
+  summaryValidationOptions() {
+    const live = readSettings();
+    const raw = Number(live?.minUntitledChars);
+    const floor = Number.isFinite(raw) && raw >= 1
+      ? Math.min(50_000, Math.floor(raw))
+      : DEFAULT_UNTITLED_MIN_CHARS;
+    return {
+      allowUntitled: live?.allowUntitledSummary !== false,
+      minUntitledChars: floor,
+    };
   }
 
   /**
@@ -1013,6 +1036,7 @@ export default class HandoffCompaction extends BasicCompactionEngine {
     this.log(`summary cap ${maxTokens} tokens`);
 
     const expected = expectedSections(instruction);
+    const validationOptions = this.summaryValidationOptions();
     const baseMessages = [
       ...input.messages,
       Object.freeze({ role: "user", content: [{ type: "text", text: instruction }] }),
@@ -1061,7 +1085,20 @@ export default class HandoffCompaction extends BasicCompactionEngine {
         : attempt === 2
           ? [
             ...baseMessages,
-            Object.freeze({ role: "assistant", content: [{ type: "text", text: combined }] }),
+            // This is a locally assembled partial document, not a provider
+            // response. DSH's forAdapter()/toPiAssistant() read message.source
+            // unconditionally, so the source must be present; replayState is
+            // deliberately omitted so the kernel degrades it to dsh-foreign
+            // neutral history instead of claiming same-model replay.
+            Object.freeze({
+              role: "assistant",
+              source: {
+                kind: "model",
+                provider: typeof target.provider === "string" ? target.provider : "",
+                model: typeof target.model === "string" ? target.model : "",
+              },
+              content: [{ type: "text", text: combined }],
+            }),
             Object.freeze({ role: "user", content: [{ type: "text", text: continuationInstruction(validation, locale) }] }),
           ]
           : [
@@ -1082,7 +1119,7 @@ export default class HandoffCompaction extends BasicCompactionEngine {
           : clean;
       rawOutput = result.rawOutput;
       usage = mergeUsage(usage, result.usage);
-      validation = validateSummary(combined, expected);
+      validation = validateSummary(combined, expected, validationOptions);
       if (truncatedNow) {
         validation = {
           ...validation,

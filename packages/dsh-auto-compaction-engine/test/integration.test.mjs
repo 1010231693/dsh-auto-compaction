@@ -27,7 +27,12 @@ function stub(name, file, body) {
 
 fs.rmSync(SANDBOX, { recursive: true, force: true });
 write(path.join(SANDBOX, "package.json"), JSON.stringify({ type: "module" }));
-fs.cpSync(path.join(PKG, "lib"), path.join(SANDBOX, "lib"), { recursive: true });
+// fs.cpSync crashes Node 22 on some Windows builds (0xC0000409); copy the
+// flat lib directory file-by-file instead — same result, portable.
+fs.mkdirSync(path.join(SANDBOX, "lib"), { recursive: true });
+for (const entry of fs.readdirSync(path.join(PKG, "lib"), { withFileTypes: true })) {
+  if (entry.isFile()) fs.copyFileSync(path.join(PKG, "lib", entry.name), path.join(SANDBOX, "lib", entry.name));
+}
 
 stub("@deepseek-ai/schemastery", "index.js", `
 const field = () => ({ optional: () => field(), default: () => field(), description: () => field(), min: () => field(), max: () => field(), step: () => field() });
@@ -241,8 +246,87 @@ test("incomplete summary continues from the partial document", async () => {
   const partial = second.at(-2);
   if (last.role !== "user" || !last.content[0].text.includes("继续")) throw new Error("continuation instruction missing");
   if (partial.role !== "assistant" || !partial.content[0].text.includes("用户目标")) throw new Error("partial assistant document missing");
+  // issue #1: the hand-assembled assistant message must carry a provider-neutral
+  // source, or DSH's forAdapter() throws on source.replayState before the request
+  // ever reaches the provider. replayState must NOT be present.
+  if (partial.source?.kind !== "model") throw new Error("attempt 2 assistant missing model source");
+  if (typeof partial.source.provider !== "string" || typeof partial.source.model !== "string")
+    throw new Error("attempt 2 assistant source missing provider/model");
+  if ("replayState" in partial.source) throw new Error("partial summary must not claim replay state");
   const text = result.summary.map((block) => block.text).join("");
   if (!text.includes("用户目标与原始要求") || !text.includes("当前任务状态")) throw new Error("merged summary incomplete: " + text);
+});
+
+test("issue #1: kernel-style forAdapter accepts the continuation message", async () => {
+  fs.rmSync(SETTINGS, { force: true });
+  const ctx = makeCtx({ totalTokens: 0 });
+  const plugin = new HandoffCompaction(ctx, {
+    contextWindowOverride: 40_000,
+    dryRun: true,
+    maxTokens: 12_288,
+    templateFile: TWO_SECTION_TEMPLATE,
+  });
+  let kernelErrors = 0;
+  ctx.llm.stream = async function* (options) {
+    // Mirror the running kernel's LlmRuntime.forAdapter() projection.
+    for (const message of options.messages) {
+      if (message.role !== "assistant") continue;
+      try {
+        const source = message.source;
+        void source.replayState;
+      } catch {
+        kernelErrors += 1;
+      }
+    }
+    yield { text: "## 用户目标与原始要求\n- a" };
+  };
+  const agent = makeAgent();
+  try { await plugin.summarize({ messages: [{ role: "user", content: "OLD" }] }, agent); }
+  catch (error) { if (error.code !== "INCOMPLETE_SUMMARY") throw error; }
+  if (kernelErrors !== 0) throw new Error("forAdapter threw " + kernelErrors + " time(s)");
+});
+
+test("issue #1: a long untitled checkpoint does not enter the retry chain", async () => {
+  fs.rmSync(SETTINGS, { force: true });
+  const ctx = makeCtx({ totalTokens: 0 });
+  const plugin = new HandoffCompaction(ctx, {
+    contextWindowOverride: 40_000,
+    dryRun: true,
+    maxTokens: 12_288,
+    templateFile: TWO_SECTION_TEMPLATE,
+  });
+  let calls = 0;
+  ctx.llm.stream = async function* () {
+    calls += 1;
+    yield { text: "用户要求修复压缩失败，已完成根因定位与补丁实现。".repeat(60) };
+  };
+  const agent = makeAgent();
+  const result = await plugin.summarize({ messages: [{ role: "user", content: "OLD" }] }, agent);
+  if (calls !== 1) throw new Error("expected one request, got " + calls);
+  const text = result.summary.map((block) => block.text).join("");
+  if (!text.includes("修复压缩失败")) throw new Error("summary text lost");
+});
+
+test("issue #1: allowUntitledSummary=false restores strict matching", async () => {
+  write(SETTINGS, JSON.stringify({ allowUntitledSummary: false }));
+  await delay(5);
+  const ctx = makeCtx({ totalTokens: 0 });
+  const plugin = new HandoffCompaction(ctx, {
+    contextWindowOverride: 40_000,
+    dryRun: true,
+    maxTokens: 12_288,
+    templateFile: TWO_SECTION_TEMPLATE,
+  });
+  let calls = 0;
+  ctx.llm.stream = async function* () {
+    calls += 1;
+    yield { text: "用户要求修复压缩失败，已完成根因定位与补丁实现。".repeat(60) };
+  };
+  const agent = makeAgent();
+  try { await plugin.summarize({ messages: [{ role: "user", content: "OLD" }] }, agent); }
+  catch (error) { if (error.code !== "INCOMPLETE_SUMMARY") throw error; }
+  if (calls !== 3) throw new Error("strict mode should exhaust 3 attempts, got " + calls);
+  fs.rmSync(SETTINGS, { force: true });
 });
 
 test("an incomplete continuation rewrites from scratch", async () => {

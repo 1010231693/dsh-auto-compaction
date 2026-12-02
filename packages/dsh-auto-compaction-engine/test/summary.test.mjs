@@ -46,6 +46,73 @@ test("stripTruncationMarkers removes the marker only", () => {
   assert.equal(looksTruncated("## A\n- x\n…（截断）"), true);
 });
 
+test("issue #1: a substantial untitled checkpoint is accepted", () => {
+  const body = "用户要求修复压缩失败，已确认根因在重试消息缺少来源标识。".repeat(40);
+  assert.ok(body.length >= 1_000);
+  const result = validateSummary(body, ["用户主要请求与意图", "关键技术概念"], { allowUntitled: true });
+  assert.equal(result.ok, true);
+  assert.equal(result.untitledAccepted, true);
+  assert.deepEqual(result.missing, []);
+});
+
+test("issue #1: untitled escape hatch stays off by default", () => {
+  const body = "用户要求修复压缩失败。".repeat(100);
+  assert.ok(body.length >= 1_000);
+  const result = validateSummary(body, ["用户主要请求与意图"]);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.missing, ["用户主要请求与意图"]);
+});
+
+test("issue #1: below the 1000-char floor is still rejected", () => {
+  const body = "用户要求修复压缩失败。".repeat(24);
+  assert.ok(body.length < 1_000);
+  const result = validateSummary(body, ["用户主要请求与意图"], { allowUntitled: true });
+  assert.equal(result.ok, false);
+  assert.equal(result.untitledAccepted, undefined);
+});
+
+test("issue #1: a partially titled checkpoint is still rejected", () => {
+  const body = "## 用户主要请求与意图\n" + "内容说明。".repeat(200);
+  assert.ok(body.length >= 1_000);
+  const result = validateSummary(body, ["用户主要请求与意图", "关键技术概念"], { allowUntitled: true });
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.missing, ["关键技术概念"]);
+});
+
+test("issue #1: truncation marker still wins over untitled acceptance", () => {
+  const body = "用户要求修复压缩失败。".repeat(30) + "…（截断）";
+  const result = validateSummary(body, ["用户主要请求与意图"], { allowUntitled: true });
+  assert.equal(result.ok, false);
+  assert.equal(result.truncated, true);
+});
+
+test("issue #1: custom floor via minUntitledChars", () => {
+  const body = "短摘要".repeat(30);
+  const result = validateSummary(body, ["用户主要请求与意图"], { allowUntitled: true, minUntitledChars: 50 });
+  assert.equal(result.ok, true);
+  assert.equal(result.untitledAccepted, true);
+});
+
+test("issue #1: headings match despite numbering, punctuation and width", () => {
+  const text = [
+    "## １．用户主要请求与意图：",
+    "- a",
+    "",
+    "### 2、 文件 与 代码",
+    "- b",
+  ].join("\n");
+  const result = validateSummary(text, ["用户主要请求与意图", "文件与代码"], {});
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual(result.missing, []);
+});
+
+test("issue #1: unrelated headings must not pass", () => {
+  const text = "## 完全不相干的内容\n- a";
+  const result = validateSummary(text, ["用户主要请求与意图", "文件与代码"], {});
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.missing, ["用户主要请求与意图", "文件与代码"]);
+});
+
 test("mergeSummary drops a repeated heading at the seam", () => {
   assert.equal(mergeSummary("## A\n- x", "## A\n- y"), "## A\n- x\n- y");
 });
