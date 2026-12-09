@@ -2579,7 +2579,10 @@ window.__ModuleLoader__.load({
         },
       },
         h("div", { style: { width: 224, height: 100, position: "relative" } },
-          h(TimelineChain, { events: timelinePreviewEvents(), style: props.style, regionH: 100, demoHover: true })
+          h(TimelineChain, {
+            events: timelinePreviewEvents(), style: props.style, regionH: 100,
+            chainWidth: 224, demoHover: true,
+          })
         ),
         h("div", { style: { paddingTop: 10, paddingLeft: 2 } },
           h("div", { style: { fontSize: 12.5, fontWeight: 600, color: C.text } }, t(option.label) + (option.id === "ember" ? t(" · 推荐") : "")),
@@ -2723,10 +2726,13 @@ window.__ModuleLoader__.load({
           ".dsh-tl-meta b{font-weight:500;color:var(--dsh-tl-time,#f2c8b8)}",
           ".dsh-tl--compact .dsh-tl-meta{display:none}",
           ".dsh-tl--compact .dsh-tl-tm{font-size:9px}",
-          ".dsh-tl--ember .dsh-tl-ev{display:grid;grid-template-columns:20px 62px minmax(0,1fr);align-items:center;width:100%}",
-          ".dsh-tl--ember .dsh-tl-tm{text-align:right}",
+          ".dsh-tl--ember .dsh-tl-ev{display:flex;align-items:center;justify-content:center;width:100%}",
+          ".dsh-tl--ember .dsh-tl-ev:hover{background:none}",
+          ".dsh-tl--ember .dsh-tl-in{display:grid;grid-template-columns:20px 62px var(--tl-meta-w,150px);align-items:center;padding:3px 7px;border-radius:7px;background:none;transition:background .12s}",
+          ".dsh-tl--ember .dsh-tl-ev:hover .dsh-tl-in{background:rgba(241,75,11,.07)}",
+          ".dsh-tl--ember .dsh-tl-tm{text-align:center}",
           ".dsh-tl--ember .dsh-tl-node{display:flex;justify-content:center}",
-          ".dsh-tl--ember .dsh-tl-meta{margin-left:0;padding-left:10px;font-size:10px}",
+          ".dsh-tl--ember .dsh-tl-meta{margin-left:0;padding-left:0;text-align:center;font-size:10px}",
           ".dsh-tl--ember .dsh-tl-ev.on .dsh-tl-tm{color:var(--dsh-tl-time,#f2c8b8);font-weight:600}",
           ".dsh-tl--ember .dsh-tl-ev.on .dsh-tl-meta b{color:var(--dsw-alias-label-primary,#eaf1f6)}",
           ".dsh-tl--capsule .dsh-tl-ev{display:block;width:100%;border-radius:8px}",
@@ -2740,10 +2746,13 @@ window.__ModuleLoader__.load({
           ".dsh-tl--capsule .dsh-tl-ev.on .dsh-tl-metrics{color:#ffe2d6}",
           ".dsh-tl--capsule .dsh-tl-ev.on .dsh-tl-dot{background:var(--dsh-tl-accent,#f14b0b);box-shadow:0 0 0 2px rgba(241,75,11,.32),0 0 10px rgba(241,75,11,.7)}",
           ".dsh-tl--capsule .dsh-tl-thread{position:absolute;left:10px;width:1px;background:color-mix(in srgb,var(--dsh-tl-accent,#f14b0b) 38%,transparent)}",
-          ".dsh-tl--ring .dsh-tl-ev{display:grid;grid-template-columns:20px 62px minmax(0,1fr);align-items:center;width:100%}",
+          ".dsh-tl--ring .dsh-tl-ev{display:flex;align-items:center;justify-content:center;width:100%}",
+          ".dsh-tl--ring .dsh-tl-ev:hover{background:none}",
+          ".dsh-tl--ring .dsh-tl-in{display:grid;grid-template-columns:20px 62px var(--tl-meta-w,150px);align-items:center;padding:3px 7px;border-radius:7px;background:none;transition:background .12s}",
+          ".dsh-tl--ring .dsh-tl-ev:hover .dsh-tl-in{background:rgba(241,75,11,.07)}",
           ".dsh-tl--ring .dsh-tl-ringmini{justify-self:center;display:block}",
-          ".dsh-tl--ring .dsh-tl-tm{text-align:right}",
-          ".dsh-tl--ring .dsh-tl-meta{margin-left:0;padding-left:10px;font-size:9.5px}",
+          ".dsh-tl--ring .dsh-tl-tm{text-align:center}",
+          ".dsh-tl--ring .dsh-tl-meta{margin-left:0;padding-left:0;text-align:center;font-size:9.5px}",
           ".dsh-tl--ring .dsh-tl-ev.on .dsh-tl-tm{color:var(--dsh-tl-time,#f2c8b8);font-weight:600}",
           ".dsh-tl--ring .dsh-tl-ev.on .dsh-tl-meta b{color:var(--dsw-alias-label-primary,#eaf1f6)}",
           ".dsh-tl--ring .dsh-tl-ev.on .dsh-tl-ringmini{filter:drop-shadow(0 0 6px rgba(241,75,11,.65))}",
@@ -2929,12 +2938,13 @@ window.__ModuleLoader__.load({
         // a long history never pushes entries past the conversation edges.
         // 24px leaves a small breathing margin at the top and bottom.
         out.regionHeight = Math.round(Math.max(200, band - 24));
-        var width = Math.min(248, columnLeft - contentLeft - 24);
-        var left = columnLeft - width - 12;
-        if (left < contentLeft + 8) {
-          left = contentLeft + 8;
-          width = columnLeft - left - 12;
-        }
+        // Centre the chain in the gutter rather than hugging the message
+        // column: on wide windows the right-aligned box left a dead band
+        // between the sidebar and the chain, and its hover pill sat off to
+        // one side of the empty space instead of in the middle of it.
+        var gutter = columnLeft - contentLeft;
+        var width = Math.min(248, gutter - 24);
+        var left = contentLeft + Math.round((gutter - width) / 2);
         out.left = Math.round(left);
         out.width = Math.round(width);
         out.compact = out.width < 190;
@@ -2967,6 +2977,30 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Widest meta label in px. Every row of an ember/ring chain gets the same
+     * meta column, so the centred hover pill is the same width on all rows
+     * and the bead column stays on one vertical axis. Returns 0 when the
+     * layout cannot be measured; callers fall back to the CSS default.
+     */
+    function measureMetaWidth(texts, fontSize) {
+      var max = 0;
+      try {
+        var canvas = document.createElement("canvas");
+        var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+        if (!ctx) return 0;
+        ctx.font = fontSize + "px ui-monospace,Consolas,monospace";
+        for (var i = 0; i < texts.length; i += 1) {
+          max = Math.max(max, ctx.measureText(texts[i]).width);
+        }
+      } catch (error) {
+        return 0;
+      }
+      // The <b> part renders at weight 500; a few px of slack keeps the pill
+      // from clipping the widest row.
+      return max > 0 ? Math.ceil(max) + 6 : 0;
+    }
+
+    /**
      * The gutter chain, drawn in one of five styles. The pitch and the label
      * degradation are shared, so a long session shrinks the same way whichever
      * style is picked; only the row markup differs. Used by the live dock
@@ -2993,10 +3027,29 @@ window.__ModuleLoader__.load({
       var maxChars = 1;
       for (var q = 0; q < n; q += 1) maxChars = Math.max(maxChars, wordCount(events[q]));
 
+      // Ember/ring rows carry a centred inner pill (bead + clock + metrics);
+      // its meta column is sized to the widest row so the pill hugs the text
+      // on every row and the bead axis stays straight under the rail.
+      var railCentered = style === "ember" || style === "ring";
+      var metaTexts = [];
+      if (railCentered && labels && props.compact !== true) {
+        for (var w = 0; w < n; w += 1) {
+          var metaDur = style === "ember" ? durationText(events[w].durationMs) : durationShort(events[w].durationMs);
+          metaTexts.push(metaDur + " · " + unitText(wordCount(events[w])));
+        }
+      }
+      var metaW = metaTexts.length > 0 ? measureMetaWidth(metaTexts, style === "ember" ? 10 : 9.5) : 0;
+      var chainW = Number(props.chainWidth) > 0 ? Number(props.chainWidth) : 248;
+      var pillW = 20 + 62 + metaW + 14;
+
       var children = [];
       // Each style keeps the axis under its own bead column; bars has none.
       if (style !== "bars") {
-        var railLeft = style === "ember" ? 9 : style === "capsule" ? 10 : 9;
+        // Centred pill: the bead sits 7px of pill padding plus the centre of
+        // the 20px bead column away from the pill's left edge.
+        var railLeft = railCentered
+          ? Math.max(2, Math.round((chainW - pillW) / 2 + 16))
+          : style === "capsule" ? 10 : 9;
         children.push(h("i", {
           key: "rail", className: "dsh-tl-line", "aria-hidden": true,
           style: { left: railLeft + "px", top: (off + eh / 2) + "px", height: Math.max(0, (n - 1) * pitch) + "px" },
@@ -3071,6 +3124,13 @@ window.__ModuleLoader__.load({
             ),
             labels ? h("span", { key: "v", className: "dsh-tl-num" }, unitText(chars)) : null,
           ];
+        }
+
+        if (railCentered && kids !== null) {
+          kids = [h("span", {
+            key: "in", className: "dsh-tl-in",
+            style: { "--tl-meta-w": metaW + "px" },
+          }, kids)];
         }
 
         children.push(h("button", {
@@ -3223,7 +3283,10 @@ window.__ModuleLoader__.load({
           "--dsh-tl-time": palette.time,
         },
       },
-        h(TimelineChain, { events: ordered, style: chainStyle, regionH: regionH, onOpen: setOpenIndex })
+        h(TimelineChain, {
+          events: ordered, style: chainStyle, regionH: regionH,
+          chainWidth: place.width, compact: place.compact, onOpen: setOpenIndex,
+        })
       );
 
       var modal = null;
