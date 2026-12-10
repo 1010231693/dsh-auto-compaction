@@ -401,11 +401,22 @@ export default class HandoffCompaction extends BasicCompactionEngine {
     };
     this.handoff.traceFile = typeof traceFile === "string" ? traceFile : DEFAULT_TRACE_FILE;
     this.handoff.traceConsole = traceConsole === true;
-    // Materialise the template for the language in use, so the settings card can
-    // point at a real file; the other language's file is created on first use.
+    // Materialise BOTH language templates, so the settings card never points at
+    // a file that does not exist: the card derives its path from the locale the
+    // client reports, and that can change long after this engine was built
+    // (switching the UI language only writes settings.json, it does not rebuild
+    // this instance). Creating the twin here is what makes that switch harmless.
+    //
+    // An explicit template path applies to every locale, so it is the only file
+    // created then — the twin of a hand-picked file is not ours to invent.
     try {
-      const locale = uiLocale();
-      readTemplate(templateFileFor(this.handoff.templateFile, locale), this.handoff.autoCreateTemplate, builtinInstruction(locale));
+      if (this.handoff.templateFile !== undefined) {
+        readTemplate(this.handoff.templateFile, this.handoff.autoCreateTemplate, builtinInstruction(uiLocale()));
+      } else {
+        for (const locale of ["zh", "en"]) {
+          readTemplate(templateFileFor(undefined, locale), this.handoff.autoCreateTemplate, builtinInstruction(locale));
+        }
+      }
     } catch { /* never block construction */ }
     this.attempts = new WeakMap();
     this.running = new WeakSet();

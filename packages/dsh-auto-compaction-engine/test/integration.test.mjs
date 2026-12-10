@@ -718,7 +718,7 @@ const CHINESE_SUMMARY = [
   "## 关键上下文", "- ok",
 ].join("\n");
 
-test("an English UI writes and reads template.en.md", async () => {
+test("an English UI reads template.en.md and the Chinese twin is materialised too", async () => {
   const templates = path.join(SANDBOX, "templates");
   fs.rmSync(templates, { recursive: true, force: true });
   writeLiveSettings({ uiLocale: "en" });
@@ -740,8 +740,12 @@ test("an English UI writes and reads template.en.md", async () => {
     if (tail.includes("用户主要请求与意图")) throw new Error("Chinese template leaked into an English install");
     // The rule the user asked to flip: English prose, not Chinese prose.
     if (!tail.includes("Write concise English engineering prose")) throw new Error("English prose rule missing");
-    if (!fs.existsSync(path.join(templates, "template.en.md"))) throw new Error("template.en.md not materialised");
-    if (fs.existsSync(path.join(templates, "template.md"))) throw new Error("Chinese template written for an English install");
+    // Both twins come from the same construction, each with its own sections:
+    // switching the UI language later must find a file, not an error dialog.
+    const english = fs.readFileSync(path.join(templates, "template.en.md"), "utf8");
+    const chinese = fs.readFileSync(path.join(templates, "template.md"), "utf8");
+    if (!english.includes("## Primary Request and Intent")) throw new Error("English twin missing its sections");
+    if (!chinese.includes("## 用户主要请求与意图")) throw new Error("Chinese twin missing its sections");
   } finally {
     process.env.DSH_HANDOFF_TEMPLATE = pinned;
     fs.rmSync(SETTINGS, { force: true });
@@ -756,6 +760,12 @@ test("switching language mid-session swaps the template without a restart", asyn
   try {
     const ctx = makeCtx({ totalTokens: 0 });
     const plugin = new HandoffCompaction(ctx, { contextWindowOverride: 40_000, dryRun: true, maxTokens: 4096 });
+    // A Chinese install materialises the English twin at the same time: the
+    // switch below only rewrites settings.json, it never rebuilds this engine,
+    // so a missing twin would leave the settings card pointing at nothing.
+    const templates = path.join(SANDBOX, "templates");
+    if (!fs.existsSync(path.join(templates, "template.md"))) throw new Error("template.md not materialised at construction");
+    if (!fs.existsSync(path.join(templates, "template.en.md"))) throw new Error("template.en.md not materialised at construction");
     const tails = [];
     const answer = (text) => async function* (options) {
       tails.push(options.messages.at(-1).content[0].text);

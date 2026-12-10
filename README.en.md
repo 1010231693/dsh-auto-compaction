@@ -18,7 +18,7 @@
 - **Never interrupts a task**: it runs only on `agent/status === idle` / `turn/end` (mid-task compaction can be enabled if you would rather not risk draining the window).
 - **Monotonic ratio**: the ratio applies to "usable input budget = window − reserved output", capped by the headroom, so 0–100% all mean something.
 - **History stays recoverable**: it goes through DSH's own compaction transaction (`surfaceOp: replace`); old messages stay in the session log and rewind still works.
-- **Editable template**: a Markdown template read on every compaction, so edits apply without a restart. One file per language (`template.md` / `template.en.md`), picked by the UI language.
+- **Editable template**: a Markdown template read on every compaction, so edits apply without a restart. One file per language (`template.md` / `template.en.md`), both written at startup and picked by the UI language, so the path the settings card shows always exists.
 - **Visible while it runs**: a live status indicator (phase, elapsed time, queued-message hint) plus a closing notice on success or failure.
 - **Five progress styles**: orbit ring (default), status bar above the composer, central progress ring, top loading bar, corner card. Saved value applies from the next compaction. Every overlay uses an opaque surface, so no text bleeds through.
 - **Timeline in two places**: the compaction timeline can be turned off, or shown as a bead chain on the left of the chat, or in an appended "Compaction" tab whose master-detail view lists every compaction and its summary.
@@ -28,9 +28,9 @@
 
 ## Changelog
 
+- **0.6.3**: fixed the English summary template being unopenable after switching to the English interface — both language templates are now written at startup.
 - **0.6.2**: the compaction timeline is now centred in the empty gutter left of the conversation, and the hover highlight and its text are centred within it.
 - **0.6.1**: fixed repeated compaction failures with some models and relaxed the summary completeness checks.
-- **0.6.0**: the plugin UI and messages now follow all eight DSH interface languages (Chinese, English, Japanese, Spanish, French, German, Russian, Portuguese), switching automatically with the interface.
 
 ## Trigger formula
 
