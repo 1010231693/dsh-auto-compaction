@@ -1498,13 +1498,16 @@ window.__ModuleLoader__.load({
       if (locale === "pt") return PT;
       return null;
     }
-    function t(key, params) {
-      var dict = dictionaryFor(UI_LOCALE.value);
+    function tIn(localeId, key, params) {
+      var dict = dictionaryFor(localeId);
       var text = dict && Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
       if (params === undefined) return text;
       return String(text).replace(/\{(\w+)\}/g, function (match, token) {
         return Object.prototype.hasOwnProperty.call(params, token) ? String(params[token]) : match;
       });
+    }
+    function t(key, params) {
+      return tIn(UI_LOCALE.value, key, params);
     }
     /* English needs "1 word" and "1 message"; the two keys carry that. */
     function tn(count, oneKey, manyKey, params) {
@@ -4061,6 +4064,21 @@ window.__ModuleLoader__.load({
       var connection = ctx.connection;
       var locale = ctx.locale;
 
+      /* Slot labels are resolved by the host while it re-renders the settings
+       * navigation, and that render can land before our own locale subscriber
+       * has run. Reading the mirrored copy there leaves the label one switch
+       * behind, so read the host snapshot at call time instead: a label then
+       * always belongs to the language currently on screen. */
+      function slotLocale() {
+        try {
+          var snapshot = locale && typeof locale.getSnapshot === "function" ? locale.getSnapshot() : undefined;
+          if (snapshot !== null && typeof snapshot === "object" && typeof snapshot.active === "string") {
+            return normalizeUiLocale(snapshot.active);
+          }
+        } catch (error) { /* keep the mirrored copy */ }
+        return UI_LOCALE.value;
+      }
+
       /* The host owns the language switch. Registering the dictionary keeps the
        * namespace complete for both built-in locales, `locale: NS` on each slot
        * makes the host rebuild the surface on a switch, and the publish below
@@ -4107,7 +4125,7 @@ window.__ModuleLoader__.load({
             name: "settings.section",
             id: "auto-compaction",
             order: 14,
-            label: function () { return t("会话压缩"); },
+            label: function () { return tIn(slotLocale(), "会话压缩"); },
             locale: NS,
             inject: function () { return {}; },
           }, function SectionView() { return h(Section, { connection: connection }); });
@@ -4177,7 +4195,7 @@ window.__ModuleLoader__.load({
                 // Appended after the existing tabs (chat 0, trajectory 10, …),
                 // never a fixed slot index, so other plugins' tabs keep their place.
                 order: 1000,
-                label: function () { return t("压缩"); },
+                label: function () { return tIn(slotLocale(), "压缩"); },
                 locale: NS,
                 inject: function (sessionId) { return { sessionId: sessionId }; },
               }, function CompactionView(slotProps) {

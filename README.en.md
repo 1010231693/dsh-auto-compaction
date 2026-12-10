@@ -28,9 +28,9 @@
 
 ## Changelog
 
+- **0.6.4**: the settings label now follows the interface language the moment you switch, instead of showing the previous one.
 - **0.6.3**: fixed the English summary template being unopenable after switching to the English interface — both language templates are now written at startup.
 - **0.6.2**: the compaction timeline is now centred in the empty gutter left of the conversation, and the hover highlight and its text are centred within it.
-- **0.6.1**: fixed repeated compaction failures with some models and relaxed the summary completeness checks.
 
 ## Trigger formula
 

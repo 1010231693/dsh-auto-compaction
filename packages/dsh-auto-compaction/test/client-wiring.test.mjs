@@ -102,6 +102,39 @@ test("apply survives a missing connection service", () => {
   assert.doesNotThrow(() => api.apply({ slots: { inject: () => {} } }));
 });
 
+test("the settings nav label follows the host locale on the same tick", () => {
+  // The host recomputes its settings navigation inside its own locale
+  // notification, which can run before this plugin's subscriber refreshes the
+  // mirrored copy. A label that reads the copy is then one switch behind, so
+  // it must read the host snapshot at call time.
+  const entries = [];
+  let active = "zh-CN";
+  let revision = 0;
+  api.apply({
+    connection: { rpc: { call: () => Promise.resolve({}) } },
+    locale: {
+      getSnapshot: () => ({ active, revision }),
+      subscribe: () => () => {},
+      register: () => () => {},
+    },
+    effect: (fn) => { const off = fn(); return typeof off === "function" ? off : () => {}; },
+    slots: {
+      inject: (name, cb) => cb(),
+      register: (opts) => { entries.push(opts); return () => {}; },
+    },
+  });
+  const section = entries.find((entry) => entry.id === "auto-compaction");
+  assert.ok(section, "settings section registered");
+  assert.equal(section.label(), "会话压缩");
+  // Host switches to English and redraws before the plugin hears about it.
+  active = "en-US";
+  revision += 1;
+  assert.equal(section.label(), "Session Compaction");
+  active = "zh-CN";
+  revision += 1;
+  assert.equal(section.label(), "会话压缩");
+});
+
 test("the conversation-view callback registers no tab by default and cleans up", () => {
   let viewCb;
   const registrations = [];
@@ -585,7 +618,7 @@ test("no bare Chinese literal is left outside the dictionary", () => {
     if (!/[\u4e00-\u9fff]/.test(line)) continue;
     if (tableLine.test(line)) continue;
     if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-    if (/\bt\(|tn\(/.test(line)) continue;
+    if (/\bt\(|tn\(|tIn\(/.test(line)) continue;
     offenders.push(`${i + 1}: ${line.trim()}`);
   }
   assert.deepEqual(offenders, [], "hardcoded Chinese outside t()/tn()");
