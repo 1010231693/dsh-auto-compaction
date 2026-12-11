@@ -624,6 +624,107 @@ test("no bare Chinese literal is left outside the dictionary", () => {
   assert.deepEqual(offenders, [], "hardcoded Chinese outside t()/tn()");
 });
 
+test("placement watchers re-measure when an in-flow panel shrinks the scrollport", () => {
+  const roInstances = [];
+  globalThis.ResizeObserver = class FakeRO {
+    constructor(cb) { this.cb = cb; this.targets = []; roInstances.push(this); }
+    observe(t) { this.targets.push(t); }
+    unobserve(t) { this.targets = this.targets.filter((x) => x !== t); }
+    disconnect() { this.targets = []; }
+  };
+  const seat = { tag: "seat" };
+  let viewport = { tag: "viewport" };
+  const first = viewport;
+  const content = {
+    querySelector: (sel) =>
+      sel === "[data-composer-seat]" ? seat
+        : sel === "[data-conversation-scroll]" ? viewport
+          : null,
+  };
+  const doc = {
+    querySelector: (sel) => (sel === "[data-conversation-content]" ? content : null),
+  };
+  let layouts = 0;
+  const watchers = api.watchPlacement(doc, () => { layouts += 1; });
+  // Attaching watches only; it never re-measures on its own.
+  assert.equal(layouts, 0);
+  // The seat and the scrollport each get their own observer. dsh-prompt-bar
+  // expands an in-flow panel above the scrollport without touching the seat,
+  // so seat-only watching leaves the chain at a stale centre until the 2s tick.
+  assert.equal(roInstances.length, 2);
+  const seatRo = roInstances.find((o) => o.targets.includes(seat));
+  const vpRo = roInstances.find((o) => o.targets.includes(first));
+  assert.ok(seatRo, "seat observer attached");
+  assert.ok(vpRo, "scrollport observer attached");
+  // Firing the scrollport observer (panel expands) re-measures on the spot.
+  vpRo.cb();
+  assert.equal(layouts, 1);
+  // A replaced conversation body re-attaches to the fresh scrollport node.
+  viewport = { tag: "viewport2" };
+  watchers.reobserve();
+  assert.ok(vpRo.targets.includes(viewport), "re-attached to the new scrollport");
+  assert.ok(!vpRo.targets.includes(first), "old scrollport released");
+  assert.ok(seatRo.targets.includes(seat), "seat observation survives the swap");
+  watchers.dispose();
+  assert.equal(vpRo.targets.length, 0);
+  assert.equal(seatRo.targets.length, 0);
+});
+
+test("the chain band ignores dsh-prompt-bar's in-flow panel push", () => {
+  const mkRect = (r) => () => r;
+  const seat = { getBoundingClientRect: mkRect({ height: 120 }) };
+  const flow = { getBoundingClientRect: mkRect({ left: 630, top: 214, width: 900, height: 686 }) };
+  const bar = { getBoundingClientRect: mkRect({ height: 44 }) };
+  const root = { getBoundingClientRect: mkRect({ height: 284 }), firstElementChild: bar };
+  let expanded = false;
+  const scroll = {
+    getBoundingClientRect() {
+      return expanded
+        ? { left: 340, top: 454, width: 2218, height: 762 }
+        : { left: 340, top: 214, width: 2218, height: 1002 };
+    },
+  };
+  const content = {
+    getBoundingClientRect: mkRect({ left: 340, top: 170, width: 2220, height: 1046 }),
+    querySelector: (sel) => {
+      if (sel === "[data-composer-seat]") return seat;
+      if (sel === "[data-conversation-scroll]") return scroll;
+      if (sel === "[data-prompt-bar-root]") return expanded ? root : null;
+      return null;
+    },
+    querySelectorAll: (sel) => (sel === "[data-chat-flow]" ? [flow] : []),
+  };
+  const prev = globalThis.document;
+  globalThis.document = {
+    getElementById: () => null,
+    createElement: () => ({ id: "", textContent: "" }),
+    head: { appendChild: () => {} },
+    body: {},
+    querySelector: (sel) => {
+      if (sel === "[data-conversation-content]") return content;
+      if (sel === "[data-prompt-bar-root]") return expanded ? root : null;
+      if (sel === "[data-dsh-sidebar-root]") {
+        return { getBoundingClientRect: mkRect({ left: 0, top: 0, width: 340, height: 1380, right: 340, bottom: 1380 }) };
+      }
+      return null;
+    },
+  };
+  try {
+    expanded = false;
+    const collapsed = api.timelinePlacement();
+    expanded = true;
+    const open = api.timelinePlacement();
+    assert.ok(collapsed.visible, "collapsed state renders");
+    // The panel pushes the scrollport 240px down and shrinks it; the band must
+    // hand that back so the chain never slides while the panel opens/closes.
+    assert.equal(open.top, collapsed.top);
+    assert.equal(open.height, collapsed.height);
+    assert.equal(open.regionHeight, collapsed.regionHeight);
+  } finally {
+    globalThis.document = prev;
+  }
+});
+
 let failed = 0;
 for (const { name, fn } of cases) {
   stateQueue = [0];

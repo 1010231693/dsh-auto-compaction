@@ -2930,6 +2930,25 @@ window.__ModuleLoader__.load({
         // it lower than the rail, because the composer occupies its bottom.
         var viewportTop = sr2 && sr2.height > 200 ? sr2.top : cr.top;
         var viewportHeight = sr2 && sr2.height > 200 ? sr2.height : cr.height;
+        // In-flow top inserters push the scrollport down and compress it:
+        // dsh-prompt-bar portals its expanded panel into the first child of
+        // the conversation body, so opening it moves the viewport top and
+        // shrinks its height while the conversation stays bottom-anchored.
+        // The chain is a fixed gutter reference the reader parks once, so the
+        // band gives that push back: measure the panel's height (the prompt
+        // root minus its persistent bar) and restore the pre-push viewport.
+        // Without this the chain slides half a panel per expand/collapse.
+        var pushHeight = 0;
+        var pushRoot = document.querySelector("[data-prompt-bar-root]");
+        if (pushRoot && pushRoot.getBoundingClientRect) {
+          var pushRect = pushRoot.getBoundingClientRect();
+          var pushBar = pushRoot.firstElementChild;
+          var pushBarRect = pushBar && pushBar.getBoundingClientRect
+            ? pushBar.getBoundingClientRect() : null;
+          pushHeight = Math.max(0, pushRect.height - (pushBarRect ? pushBarRect.height : pushRect.height));
+        }
+        viewportTop -= pushHeight;
+        viewportHeight += pushHeight;
         var seatEl = content.querySelector("[data-composer-seat]");
         var seatRect = seatEl && seatEl.getBoundingClientRect();
         var composerHeight = seatRect && seatRect.height >= 48 ? seatRect.height : 152;
@@ -3153,6 +3172,60 @@ window.__ModuleLoader__.load({
       return h("div", { className: "dsh-tl-list dsh-tl--" + style, style: { height: regionH + "px" } }, children);
     }
 
+    /**
+     * Placement watchers. The scrollport can shrink from the top without
+     * touching the seat or the tabs: dsh-prompt-bar portals an in-flow panel
+     * into the first child of the conversation body, so expanding it pushes
+     * [data-conversation-scroll] down and compresses it while the chain's
+     * centre formula (viewport top + band/2) expects the new geometry. Watching
+     * the seat alone leaves the chain at a stale centre until the 2s tick, so
+     * the scrollport gets its own ResizeObserver; both observers re-attach
+     * whenever the conversation body is replaced with a fresh node.
+     */
+    function watchPlacement(doc, onLayout) {
+      var seatObserver = null;
+      var observedSeat = null;
+      var viewportObserver = null;
+      var observedViewport = null;
+      function observeSeat() {
+        if (!seatObserver) return;
+        var content = doc.querySelector("[data-conversation-content]");
+        var seat = content === null ? null : content.querySelector("[data-composer-seat]");
+        if (seat === observedSeat) return;
+        if (observedSeat !== null) seatObserver.unobserve(observedSeat);
+        observedSeat = seat;
+        if (seat !== null) seatObserver.observe(seat);
+      }
+      function observeViewport() {
+        if (!viewportObserver) return;
+        var content = doc.querySelector("[data-conversation-content]");
+        var viewport = content === null ? null : content.querySelector("[data-conversation-scroll]");
+        if (viewport === observedViewport) return;
+        if (observedViewport !== null) viewportObserver.unobserve(observedViewport);
+        observedViewport = viewport;
+        if (viewport !== null) viewportObserver.observe(viewport);
+      }
+      function reobserve() {
+        observeSeat();
+        observeViewport();
+      }
+      try {
+        seatObserver = new ResizeObserver(function () { onLayout(); reobserve(); });
+        viewportObserver = new ResizeObserver(function () { onLayout(); reobserve(); });
+        reobserve();
+      } catch (error) {
+        seatObserver = null;
+        viewportObserver = null;
+      }
+      return {
+        reobserve: reobserve,
+        dispose: function () {
+          if (seatObserver !== null) seatObserver.disconnect();
+          if (viewportObserver !== null) viewportObserver.disconnect();
+        },
+      };
+    }
+
     function TimelineDock(props) {
       useLocaleRevision();
       ensureTimelineStyles();
@@ -3182,9 +3255,10 @@ window.__ModuleLoader__.load({
           for (var i = 0; i < pending.length; i += 1) clearTimeout(pending[i]);
           pending = [];
         }
+        var watchers = null;
         function update() {
           clearPending();
-          observeSeat();
+          if (watchers !== null) watchers.reobserve();
           setPlace(timelinePlacement());
         }
         // Tab and session switches re-mount the view; the column reports an
@@ -3209,28 +3283,15 @@ window.__ModuleLoader__.load({
         } catch (error) { observer = null; }
         // The native rail tracks the composer height; so does ours now. A growing
         // input (multi-line draft) would otherwise leave the chain misaligned for
-        // up to the 2s tick.
-        var seatObserver = null;
-        var observedSeat = null;
-        function observeSeat() {
-          if (!seatObserver) return;
-          var content = document.querySelector("[data-conversation-content]");
-          var seat = content === null ? null : content.querySelector("[data-composer-seat]");
-          if (seat === observedSeat) return;
-          if (observedSeat !== null) seatObserver.unobserve(observedSeat);
-          observedSeat = seat;
-          if (seat !== null) seatObserver.observe(seat);
-        }
-        try {
-          seatObserver = new ResizeObserver(function () { update(); observeSeat(); });
-          observeSeat();
-        } catch (error) { seatObserver = null; }
+        // up to the 2s tick. An in-flow panel above the scrollport (dsh-prompt-bar
+        // expanded) needs the same instant reaction, hence the scrollport watcher.
+        watchers = watchPlacement(document, update);
         return function () {
           window.removeEventListener("resize", update);
           clearInterval(timer);
           clearPending();
           if (observer !== null) observer.disconnect();
-          if (seatObserver !== null) seatObserver.disconnect();
+          if (watchers !== null) watchers.dispose();
         };
       }, []);
 
@@ -4225,6 +4286,10 @@ window.__ModuleLoader__.load({
     // Exposed for the structure test: renders the tab view with a fake React.
     exports.CompactionTabView = CompactionTabView;
     exports.TimelineChain = TimelineChain;
+    // Exposed for the wiring test: the placement watchers run against a fake doc.
+    exports.watchPlacement = watchPlacement;
+    // Exposed for the wiring test: the band formula runs against a fake doc.
+    exports.timelinePlacement = timelinePlacement;
     exports.Section = Section;
     exports.FailureHint = FailureHint;
     return module.exports;
