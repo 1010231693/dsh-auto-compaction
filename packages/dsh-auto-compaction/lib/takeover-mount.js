@@ -118,6 +118,35 @@ export function ensureBundleLayerFile() {
  * config is exactly `{id, name, description, order, plugins}`, so the two
  * together are the whole definition and nothing here is guessed.
  */
+/** The built-in preset declaration this DSH installation ships, if any. */
+function shippedPresetFile(id) {
+  const installDir = process.env.DSH_INSTALL_DIR;
+  if (typeof installDir !== "string" || installDir.trim().length === 0) return undefined;
+  return join(dirname(installDir), "dsh-web-app", "presets", `${id}.patch.yml`);
+}
+
+/**
+ * Pristine plugins of a built-in preset in the running DSH.
+ *
+ * A preset whose live definition already names this plugin's engine is one this
+ * plugin wrote earlier, and that definition can only describe the DSH version it
+ * was generated on: reading it again would freeze the takeover block forever.
+ * The shipped declaration is the source of truth for built-in presets; custom
+ * and third-party presets ship no such file and keep the live definition.
+ */
+function shippedPlugins(generator, id) {
+  if (typeof generator.parsePresetDeclaration !== "function") return undefined;
+  const file = shippedPresetFile(id);
+  if (file === undefined) return undefined;
+  let text = "";
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return undefined;
+  }
+  const parsed = generator.parsePresetDeclaration(text, id);
+  return Array.isArray(parsed.plugins) ? parsed.plugins : undefined;
+}
 async function readPresets(ctx, generator) {
   let service;
   try {
@@ -159,7 +188,13 @@ async function readPresets(ctx, generator) {
     for (const key of ["name", "description", "order"]) {
       if (entry[key] !== undefined) config[key] = entry[key];
     }
-    config.plugins = parsed.plugins;
+    /* A live definition that already names our engine is the block we wrote
+     * earlier; refresh it from the shipped declaration so a DSH upgrade's added
+     * or removed tools reach the block instead of being frozen out of it. */
+    const engineName = process.env.DSH_HANDOFF_ENGINE_NAME ?? "dsh-auto-compaction-engine";
+    const liveProvider = generator.compactionProvider?.({ id, plugins: parsed.plugins })?.name ?? "";
+    const pristine = liveProvider === engineName ? shippedPlugins(generator, id) : undefined;
+    config.plugins = pristine ?? parsed.plugins;
     presets.push({
       id,
       config,
@@ -204,11 +239,16 @@ export async function mountTakeover(ctx) {
     return { ok: false, file, taken: [], skipped: [], reason: reason || failures[0] || "no presets declared" };
   }
 
+  /* 自愈：已经组合失败的预设不参与接管，否则把当前（已损坏的）定义再烤一遍，
+   * 只会永远坏下去。把它从托管块里拿掉、交回官方声明，下一次启动组合正常后
+   * 再被接管。见 lib/takeover-mount.js 的 readPresets()/broken 字段。 */
+  const brokenPresetIds = presets.filter((preset) => typeof preset.broken === "string" && preset.broken.length > 0).map((preset) => preset.id);
+  const healthyPresets = presets.filter((preset) => !brokenPresetIds.includes(preset.id));
   const engineName = process.env.DSH_HANDOFF_ENGINE_NAME ?? "dsh-auto-compaction-engine";
   const layer = ensureBundleLayerFile();
   if (layer.changed) ctx.logger?.info?.(`[handoff-ui] bundle layer moved to the end of dsh.profile.bundles`);
   else if (layer.reason) ctx.logger?.warn?.(`[handoff-ui] bundle layer left as is: ${layer.reason}`);
-  const rows = generator.takeoverRows(presets, { engineName });
+  const rows = generator.takeoverRows(healthyPresets, { engineName });
   const taken = rows.map((row) => String(row.id).replace(/^preset-/, ""));
   const skipped = presets.map((preset) => preset.id).filter((id) => !taken.includes(id));
   /* Written rows and effective rows are different facts: the composition reads

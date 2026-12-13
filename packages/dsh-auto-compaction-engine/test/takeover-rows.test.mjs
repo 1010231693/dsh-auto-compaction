@@ -11,6 +11,7 @@ import {
   renderBlock,
   takeoverRow,
   takeoverRows,
+  parsePresetDeclaration,
 } from "../lib/takeover-rows.js";
 
 /* Same resolution order as scripts/preset-scope.mjs: the engine's own
@@ -252,6 +253,29 @@ test("an expression starting with an indicator is quoted so the file parses", ()
   const parsed = yaml.load(text, { schema: jsSchema() });
   const row = parsed.find((entry) => entry.id === "preset-standard");
   assert.equal(row.config.plugins[0].disabled.text, "!ctx.get('profileContext')");
+});
+
+/* Built-in presets are refreshed from the declaration the running DSH ships:
+ * the live one may be this plugin's own earlier block, which can only describe
+ * the DSH version it was generated on. */
+test("a shipped preset declaration yields that preset's plugins", () => {
+  const shipped = [
+    "- insert:",
+    "    - id: preset-standard",
+    "      name: '@deepseek-ai/dsh-agent-preset'",
+    "      config:",
+    "        id: standard",
+    "        order: 1",
+    "        plugins:",
+    "          - id: provider",
+    "            name: '@deepseek-ai/dsh-provider-openai'",
+    "",
+  ].join("\n");
+  const parsed = parsePresetDeclaration(shipped, "standard");
+  assert.ok(Array.isArray(parsed.plugins), parsed.reason);
+  assert.equal(parsed.plugins[0].name, "@deepseek-ai/dsh-provider-openai");
+  assert.equal(parsePresetDeclaration(shipped, "chat").plugins, undefined);
+  assert.equal(parsePresetDeclaration("", "standard").plugins, undefined);
 });
 
 let failed = 0;

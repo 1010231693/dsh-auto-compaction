@@ -111,6 +111,43 @@ export function parsePlugins(content) {
 }
 
 /**
+ * Parse one preset declaration out of a shipped `presets/*.patch.yml`.
+ *
+ * Used when a preset's live definition is itself the row this plugin wrote
+ * earlier: that definition can only describe the DSH version it was generated
+ * on, so regenerating from it would freeze the block forever (a tool DSH adds
+ * later never appears, one it removes never goes away and breaks the preset).
+ * The pristine declaration shipped with the running DSH is the source of truth
+ * for built-in presets; custom and third-party presets have no such file and
+ * keep using `agentPresets.readDocument()`.
+ */
+export function parsePresetDeclaration(text, presetId) {
+  if (typeof text !== "string" || text.trim().length === 0) {
+    return { plugins: undefined, reason: "declaration is empty" };
+  }
+  let parsed;
+  try {
+    parsed = yaml.load(text, { schema: jsSchema() });
+  } catch (error) {
+    return { plugins: undefined, reason: `declaration parse failed: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const rows = [];
+  const collect = (value) => {
+    if (Array.isArray(value)) {
+      for (const item of value) collect(item);
+      return;
+    }
+    if (value === null || typeof value !== "object") return;
+    if (Array.isArray(value.insert)) rows.push(...value.insert);
+  };
+  collect(parsed);
+  const hit = rows.find((row) => row && typeof row === "object" && row.config && row.config.id === presetId);
+  if (hit === undefined) return { plugins: undefined, reason: `declaration has no preset ${presetId}` };
+  const plugins = hit.config.plugins;
+  if (!Array.isArray(plugins)) return { plugins: undefined, reason: "declaration has no plugins array" };
+  return { plugins };
+}
+/**
  * The row that replaces a preset's stock compaction provider.
  *
  * `presetId` is what lets one mounted engine serve several presets while the
