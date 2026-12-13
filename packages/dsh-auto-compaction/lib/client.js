@@ -1720,28 +1720,75 @@ window.__ModuleLoader__.load({
 
     /* Adaptive transport.
      * Old DSH: `connection.rpc.call(channel, endpoint, payload, signal)`.
-     * New DSH: the rpc bridge returns HTTP 405 (the channel name is treated as
-     * a URL path), and the working route is `POST ./api/dsh-auto-compaction/<endpoint>`.
-     * We try rpc first, remember if it is broken, and fall back to fetch so the
-     * same bundle works on both hosts without a version check. */
+     * Newer DSH: the rpc bridge treats the channel name as a URL path and fails,
+     * so the route to reach is `POST /api/dsh-auto-compaction/<endpoint>`.
+     *
+     * The URL scheme of that route is not stable across host generations: the
+     * settings page may live on `http://127.0.0.1:<port>` (plain relative URL
+     * works), on the `dsh-app://` custom scheme (relative URL lands on the
+     * static-asset protocol and 404s), or behind a base href. So instead of one
+     * hardcoded string we try every shape in turn and remember the one that
+     * answers. Once a shape works it is tried first for the rest of the
+     * session; a shape that 404s is simply skipped next time, which is what
+     * keeps a host upgrade from pinning the card to a permanent error. */
     var rpcBroken = false;
+    var fetchRank = -1;
+    var lastTransportError = null;
 
     function unwrap(res) {
       if (res && res.ok === false) throw new Error((res.error && res.error.message) || "RPC failed");
       return res && typeof res === "object" && "value" in res ? res.value : res;
     }
 
-    function callOverFetch(endpoint, body, signal) {
-      var url = "./api" + CHANNEL + "/" + endpoint;
+    function fetchCandidate(index, endpoint) {
+      if (index === 0) return "./api" + CHANNEL + "/" + endpoint;
+      if (index === 1) return "/api" + CHANNEL + "/" + endpoint;
+      try {
+        var base = typeof document !== "undefined" && document.baseURI ? document.baseURI : undefined;
+        if (!base) return null;
+        return new URL("api" + CHANNEL + "/" + endpoint, base).href;
+      } catch (e) {
+        return null;
+      }
+    }
+    var FETCH_CANDIDATES = 3;
+
+    function sendFetch(url, body, signal) {
       return fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body || {}),
         signal: signal,
+        credentials: "same-origin",
       }).then(function (response) {
-        if (!response.ok) throw new Error("transport failure for " + url + ": HTTP " + response.status);
+        if (!response.ok) {
+          var error = new Error("transport failure for " + url + ": HTTP " + response.status);
+          error.transportStatus = response.status;
+          throw error;
+        }
         return response.json();
       }).then(unwrap);
+    }
+
+    function tryFetchRank(rank, attempts, endpoint, body, signal) {
+      if (attempts >= FETCH_CANDIDATES) {
+        return Promise.reject(lastTransportError || new Error("no settings transport available"));
+      }
+      var index = ((rank % FETCH_CANDIDATES) + FETCH_CANDIDATES) % FETCH_CANDIDATES;
+      var url;
+      try { url = fetchCandidate(index, endpoint); } catch (e) { url = null; }
+      if (url === null || url === undefined) return tryFetchRank(index + 1, attempts + 1, endpoint, body, signal);
+      return sendFetch(url, body, signal).then(function (value) {
+        fetchRank = index;
+        return value;
+      }, function (error) {
+        lastTransportError = error;
+        return tryFetchRank(index + 1, attempts + 1, endpoint, body, signal);
+      });
+    }
+
+    function callOverFetch(endpoint, body, signal) {
+      return tryFetchRank(fetchRank < 0 ? 0 : fetchRank, 0, endpoint, body, signal);
     }
 
     function call(connection, endpoint, payload, timeoutMs) {
@@ -1764,7 +1811,7 @@ window.__ModuleLoader__.load({
         return callOverFetch(endpoint, body, signal);
       }
       return rpcResult.then(unwrap).catch(function (rpcError) {
-        // A dead/bridged rpc channel on new DSH fails once; after that go
+        // A dead/bridged rpc channel on a newer DSH fails once; after that go
         // straight to fetch for the rest of the session.
         rpcBroken = true;
         if (typeof console !== "undefined" && console.warn) {

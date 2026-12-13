@@ -20,6 +20,7 @@ import { execFile, spawn } from "node:child_process";
 import { mountTakeover, presetInventory, readRowMaxTokens } from "./takeover-mount.js";
 import { installRootAutoGuard } from "./root-auto-guard.js";
 import { normalizeTimelinePosition, normalizeTimelineStyle } from "./timeline-prefs.js";
+import { createTransportMount, serviceOf, describe } from "./transport.js";
 
 export const name = "dsh-auto-compaction";
 export const inject = [];
@@ -399,8 +400,45 @@ async function settingsView(stored) {
 }
 
 export function apply(ctx, config = {}) {
+  /* First statement on purpose: everything below can throw on a host that moved
+   * a service or a signature, and when it does this plugin is reported as "did
+   * not activate" with nothing else said. One line here proves the apply ran. */
+  trace("apply begin");
+
   const seeded = normalize(config);
-  if (readSettings() === undefined) writeSettings(ctx, seeded);
+
+  /* Mount the settings transport before anything else can throw. The mount is
+   * what the settings card talks to; letting the rest of the body fail first is
+   * exactly how one compatibility gap turned into a dead settings page. */
+  const transport = createTransportMount({
+    channel: CHANNEL,
+    endpoints: ["status", "history", "get", "set", "pref", "fix", "ackHint", "scope", "open"],
+    dispatch,
+    trace,
+    logger: ctx.logger,
+  });
+  try {
+    trace("probe get: " + (typeof ctx.get === "function" ? "yes" : "no"));
+    for (const name of ["connection", "webServer", "webServer.service"]) {
+      trace("probe " + name + ": " + (serviceOf(ctx, name) === undefined ? "absent" : "present"));
+    }
+    transport.mount(ctx, "immediate");
+    for (const delay of [300, 1200, 4000]) {
+      const timer = setTimeout(() => {
+        if (transport.state.fetch || transport.state.rpc || transport.state.web) return;
+        transport.mount(ctx, "retry+" + delay);
+      }, delay);
+      if (typeof timer.unref === "function") timer.unref();
+    }
+  } catch (error) {
+    trace("transport mount aborted: " + describe(error));
+  }
+
+  try {
+    if (readSettings() === undefined) writeSettings(ctx, seeded);
+  } catch (error) {
+    trace("settings seed failed: " + describe(error));
+  }
   // Takeover rows are regenerated from the live preset definitions on every
   // load, into this package's own patch file. Nothing here depends on the
   // user's scope selection: an unselected preset is handled by the engine
@@ -417,26 +455,37 @@ export function apply(ctx, config = {}) {
     trace("takeover mount threw: " + (error instanceof Error ? error.message : String(error)));
     ctx.logger?.warn?.(`[handoff-ui] takeover mount failed: ${error instanceof Error ? error.message : String(error)}`);
   });
-  const initialTemplate = effectiveTemplateFile(readSettings()?.uiLocale === "en" ? "en" : "zh", seeded.templateFile);
-  void handleOpen(ctx, config.openTemplate, initialTemplate).catch((error) => {
-    ctx.logger?.warn?.(`[handoff-ui] openTemplate failed: ${error instanceof Error ? error.message : String(error)}`);
-  });
+  try {
+    const initialTemplate = effectiveTemplateFile(readSettings()?.uiLocale === "en" ? "en" : "zh", seeded.templateFile);
+    void handleOpen(ctx, config.openTemplate, initialTemplate).catch((error) => {
+      ctx.logger?.warn?.(`[handoff-ui] openTemplate failed: ${error instanceof Error ? error.message : String(error)}`);
+    });
+  } catch (error) {
+    trace("open template failed: " + describe(error));
+  }
 
   // The profile root may keep its own stock compaction row, whose automatic
   // triggers hear every session and compact mid-turn before our idle gate.
   // Silencing that instance while the plugin is enabled is what makes the
   // takeover hold for sessions of every preset; the settings switch restores
   // it live, and dispose (disable/uninstall) unwraps it.
-  ctx.inject(["compaction"], (scope) => {
-    try {
-      const service = scope.compaction ?? scope.root?.compaction;
-      const guard = installRootAutoGuard(service, () => readSettings()?.enabled !== false, (message) => trace(message));
-      if (guard.guarded) trace("root auto compaction guard installed");
-      scope.effect(() => guard.dispose, "auto-compaction root guard");
-    } catch (error) {
-      trace("root auto guard failed: " + (error instanceof Error ? error.message : String(error)));
-    }
-  });
+  try {
+    ctx.inject(["compaction"], (scope) => {
+      try {
+        /* `scope.root` is an inject-guarded property on Cordis 4.2 — reading it
+         * raises. The waiter already declared `compaction`, so that name is the
+         * safe read; the service lookup covers a scope that only proxies it. */
+        const service = scope.compaction ?? serviceOf(scope, "compaction");
+        const guard = installRootAutoGuard(service, () => readSettings()?.enabled !== false, (message) => trace(message));
+        if (guard.guarded) trace("root auto compaction guard installed");
+        scope.effect(() => guard.dispose, "auto-compaction root guard");
+      } catch (error) {
+        trace("root auto guard failed: " + describe(error));
+      }
+    });
+  } catch (error) {
+    trace("compaction waiter failed: " + describe(error));
+  }
 
   /* One dispatcher for the settings endpoints, shared by both host transports.
    * Old DSH exposes `connection.rpc.call/handle`; new DSH bridges plugin calls
@@ -549,65 +598,14 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  /* The browser half posts to `/api/dsh-auto-compaction/<endpoint>` on new DSH,
-   * so every endpoint needs a fetch route in addition to the legacy rpc channel. */
-  const FETCH_ENDPOINTS = ["status", "history", "get", "set", "pref", "fix", "ackHint", "scope", "open"];
-
-  ctx.inject(["connection"], (scope) => {
-    const connection = scope.root?.connection ?? scope.connection;
-    if (connection === undefined) {
-      ctx.logger?.warn?.("[handoff-ui] no connection service; settings transport unavailable");
-      return;
-    }
-
-    /* Legacy transport: DSH < new, connection.rpc.handle. */
-    try {
-      if (connection.rpc && typeof connection.rpc.handle === "function") {
-        const dispose = connection.rpc.handle(CHANNEL, (endpoint, payload) => dispatch(endpoint, payload));
-        scope.effect(() => dispose, "auto-compaction settings rpc");
-        trace("rpc ready on " + CHANNEL);
-        ctx.logger?.info?.("[handoff-ui] settings RPC ready on " + CHANNEL);
-      }
-    } catch (error) {
-      ctx.logger?.warn?.("[handoff-ui] RPC registration failed: " + (error instanceof Error ? error.message : String(error)));
-    }
-
-    /* New transport: DSH with the /api fetch gateway. */
-    try {
-      if (connection.fetch && typeof connection.fetch.register === "function") {
-        for (const endpoint of FETCH_ENDPOINTS) {
-          const path = "/api/dsh-auto-compaction/" + endpoint;
-          const handler = async (request) => {
-            try {
-              const contentType = String(request.headers?.get?.("content-type") ?? "").split(";", 1)[0].trim().toLowerCase();
-              if (contentType !== "application/json") {
-                return new Response("content type must be application/json", { status: 415 });
-              }
-              let payload;
-              try {
-                payload = await request.json();
-              } catch {
-                return new Response("body is not JSON", { status: 400 });
-              }
-              const result = await dispatch(endpoint, payload && typeof payload === "object" ? payload : {});
-              return Response.json(result);
-            } catch (error) {
-              return Response.json({ ok: false, error: { code: "auto-compaction/failed", message: error instanceof Error ? error.message : String(error), details: {} } });
-            }
-          };
-          const dispose = connection.fetch.register({
-            path,
-            methods: ["POST"],
-            requestBody: "buffered",
-            fetch: handler,
-          });
-          scope.effect(() => dispose, "auto-compaction settings fetch " + endpoint);
-        }
-        trace("fetch gateway ready on /api/dsh-auto-compaction");
-        ctx.logger?.info?.("[handoff-ui] settings fetch routes ready");
-      }
-    } catch (error) {
-      ctx.logger?.warn?.("[handoff-ui] fetch route registration failed: " + (error instanceof Error ? error.message : String(error)));
-    }
-  });
+  /* Waiters for hosts that publish the services after this apply: whichever
+   * arrives first mounts the transport and the later one is a no-op. The
+   * synchronous mount above already covers hosts where they are readable now. */
+  try {
+    ctx.inject(["connection"], (scope) => transport.mount(scope, "connection"));
+    ctx.inject(["webServer"], (scope) => transport.mount(scope, "webServer"));
+  } catch (error) {
+    trace("transport waiter failed: " + describe(error));
+  }
+  trace("apply end");
 }

@@ -26,11 +26,16 @@
 
 <p align="center"><img src="docs/timeline-detail-en.png" width="620" alt="Compaction detail: full summary with local word count and metrics"></p>
 
+## Compatibility
+
+- **DSH 0.2.x / 0.3.x (including 0.3.0-rc.1)**: the plugin probes the transport each host offers — older hosts use `connection.rpc` and the `/api` fetch gateway, 0.3.x mounts its own `/api/dsh-auto-compaction` prefix route on the host `webServer`. No manual switch or config edit.
+- **Node.js**: `^22.19.0 || >=24.0.0` (matches `engines.node`).
+
 ## Changelog
 
+- **0.6.6**: adapted to DSH 0.3.x and fixed the settings page failing to open; compatible with DSH 0.2.x and 0.3.x (including 0.3.0-rc.1).
 - **0.6.5**: fixes an occasional misalignment of the compaction timeline position.
 - **0.6.4**: the settings label now follows the interface language the moment you switch, instead of showing the previous one.
-- **0.6.3**: fixed the English summary template being unopenable after switching to the English interface — both language templates are now written at startup.
 
 ## Trigger formula
 

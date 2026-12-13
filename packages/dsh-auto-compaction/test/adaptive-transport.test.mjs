@@ -124,6 +124,30 @@ function testNoConnectionUsesFetch() {
   });
 }
 
+/* A host can serve the settings page from a custom scheme, where the relative
+ * `/api/...` URL lands on the static-asset protocol and 404s. The transport
+ * must walk its candidate list instead of pinning the card to that error. */
+function testRelative404FallsBackToSameOrigin() {
+  const api = loadApi();
+  const urls = [];
+  globalThis.fetch = (url) => {
+    urls.push(url);
+    if (url === "./api/dsh-auto-compaction/get") {
+      return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
+    }
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(SETTINGS) });
+  };
+  const ctx = { connection: undefined };
+  const Section = slotSection(api, ctx);
+  Section();
+  return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
+    assert.ok(urls.includes("./api/dsh-auto-compaction/get"), "relative candidate is tried first");
+    assert.ok(urls.includes("/api/dsh-auto-compaction/get"), "a 404 on the relative candidate moves on to the same-origin absolute one");
+    delete globalThis.fetch;
+  });
+}
+
 test("old DSH: connection.rpc path is used, fetch untouched", testOldRpcPath);
 test("new DSH: rpc 405 falls back to /api fetch route", testNewFetchFallbackOn405);
 test("no connection service goes straight to fetch", testNoConnectionUsesFetch);
+test("relative /api 404 falls back to the same-origin absolute URL", testRelative404FallsBackToSameOrigin);
