@@ -59,48 +59,25 @@ function slotSection(api, ctx) {
 
 const SETTINGS = { ok: true, value: { enabled: true, thresholdRatio: 90, presets: ["p1"] } };
 
-function testOldRpcPath() {
-  const api = loadApi();
-  const calls = [];
-  const connection = {
-    rpc: {
-      call: (channel, endpoint, payload) => {
-        calls.push({ channel, endpoint, payload });
-        return Promise.resolve(SETTINGS);
-      },
-    },
-  };
-  const ctx = { connection };
-  const Section = slotSection(api, ctx);
-  Section();
-  const get = calls.filter((c) => c.endpoint === "get");
-  assert.ok(get.length >= 1, "rpc get called when connection.rpc works");
-  assert.equal(get[0].channel, "/dsh-auto-compaction");
-}
-
-function testNewFetchFallbackOn405() {
+function testFetchIgnoresRpc() {
   const api = loadApi();
   const fetches = [];
+  let rpcCalls = 0;
   globalThis.fetch = (url, init) => {
     fetches.push({ url, init });
-    return Promise.resolve({
-      ok: true,
-      json: () => Promise.resolve(SETTINGS),
-    });
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(SETTINGS) });
   };
   const connection = {
-    rpc: {
-      call: () => Promise.reject(new Error("transport failure for /dsh-auto-compaction/get: HTTP 405")),
-    },
+    rpc: { call: () => { rpcCalls += 1; return Promise.reject(new Error("RPC path must not be used")); } },
   };
-  const ctx = { connection };
-  const Section = slotSection(api, ctx);
+  const Section = slotSection(api, { connection });
   Section();
   return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
     const get = fetches.filter((f) => f.url === "./api/dsh-auto-compaction/get");
-    assert.ok(get.length >= 1, "fell back to fetch /api get after rpc 405");
+    assert.ok(get.length >= 1, "settings load uses the connection Fetch route");
     assert.equal(get[0].init.method, "POST");
     assert.equal(get[0].init.headers["content-type"], "application/json");
+    assert.equal(rpcCalls, 0, "connection.rpc is never called");
     delete globalThis.fetch;
   });
 }
@@ -147,7 +124,6 @@ function testRelative404FallsBackToSameOrigin() {
   });
 }
 
-test("old DSH: connection.rpc path is used, fetch untouched", testOldRpcPath);
-test("new DSH: rpc 405 falls back to /api fetch route", testNewFetchFallbackOn405);
+test("settings load fetches the connection route and ignores connection.rpc", testFetchIgnoresRpc);
 test("no connection service goes straight to fetch", testNoConnectionUsesFetch);
 test("relative /api 404 falls back to the same-origin absolute URL", testRelative404FallsBackToSameOrigin);

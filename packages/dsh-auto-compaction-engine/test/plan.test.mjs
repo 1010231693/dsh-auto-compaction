@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { decideTrigger, resolveThreshold, shouldAttempt } from "../lib/plan.js";
+import { decideTrigger, resolveThreshold, shouldAttempt, triggerSettingsForWindow } from "../lib/plan.js";
 
 const cases = [];
 function test(name, fn) { cases.push({ name, fn }); }
@@ -60,6 +60,48 @@ test("retry gate: allows a retry after enough growth and time", () => {
 
 test("retry gate: below threshold never attempts", () => {
   assert.equal(shouldAttempt({ now: 1, last: undefined, tokens: 1_000, thresholdTokens: 36_000 }), false);
+});
+
+test("window triggers: an exact window override replaces the default pair", () => {
+  const settings = {
+    thresholdRatio: 0.8,
+    midTaskTriggerTokens: 30000,
+    windowTriggers: { "512000": { thresholdRatio: 0.85, midTaskTriggerTokens: 50000 } },
+  };
+  assert.deepEqual(triggerSettingsForWindow(settings, 512000), { thresholdRatio: 0.85, midTaskTriggerTokens: 50000 });
+});
+
+test("window triggers: a listed window without an override inherits the default", () => {
+  const settings = {
+    thresholdRatio: 0.8,
+    midTaskTriggerTokens: 30000,
+    windowTriggers: { "512000": { thresholdRatio: 0.85, midTaskTriggerTokens: 50000 } },
+  };
+  assert.deepEqual(triggerSettingsForWindow(settings, 1048576), { thresholdRatio: 0.8, midTaskTriggerTokens: 30000 });
+  assert.deepEqual(triggerSettingsForWindow(settings, 800000), { thresholdRatio: 0.8, midTaskTriggerTokens: 30000 });
+});
+
+test("window triggers: a partial override inherits the missing field from the default", () => {
+  const settings = {
+    thresholdRatio: 0.8,
+    midTaskTriggerTokens: 30000,
+    windowTriggers: { "512000": { thresholdRatio: 0.85 }, "800000": { midTaskTriggerTokens: 45000 } },
+  };
+  assert.deepEqual(triggerSettingsForWindow(settings, 512000), { thresholdRatio: 0.85, midTaskTriggerTokens: 30000 });
+  assert.deepEqual(triggerSettingsForWindow(settings, 800000), { thresholdRatio: 0.8, midTaskTriggerTokens: 45000 });
+});
+
+test("window triggers: invalid or missing settings fall back safely", () => {
+  assert.deepEqual(triggerSettingsForWindow(undefined, 512000), {});
+  assert.deepEqual(triggerSettingsForWindow({ thresholdRatio: 0.9 }, 512000), { thresholdRatio: 0.9 });
+  assert.deepEqual(
+    triggerSettingsForWindow({ thresholdRatio: 0.8, windowTriggers: { "512000": { thresholdRatio: 3, midTaskTriggerTokens: -1 } } }, 512000),
+    { thresholdRatio: 0.8 },
+  );
+  assert.deepEqual(
+    triggerSettingsForWindow({ thresholdRatio: 0.8, midTaskTriggerTokens: 30000, windowTriggers: [] }, 512000),
+    { thresholdRatio: 0.8, midTaskTriggerTokens: 30000 },
+  );
 });
 
 let failed = 0;

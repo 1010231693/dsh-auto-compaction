@@ -1,187 +1,123 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EventEmitter } from "node:events";
-import { createTransportMount } from "../lib/transport.js";
-
-/* The settings card must open on every host generation, and each generation
- * publishes the route through a different shell:
- *   1. connection.fetch.register  (DSH 0.2.x)
- *   2. connection.rpc.handle      (DSH < 0.2.x and some 0.2.x builds)
- *   3. webServer.register         (DSH 0.3.x, where the connection brick moved)
- * These tests drive each shell with a stub scope and assert that exactly one
- * shell owns the route, that its handler really answers the dispatcher, and
- * that a later mount on another service does not double-register. */
+import { createTransportMount, serviceOf } from "../lib/transport.js";
 
 const CHANNEL = "/dsh-auto-compaction";
-const ENDPOINTS = ["get", "status"];
-const REPLY = { ok: true, value: { enabled: true } };
+const ENDPOINTS = ["get", "status", "windows"];
 
-function makeTransport(overrides = {}) {
-  const seen = [];
+function makeTransport(dispatch) {
+  const calls = [];
+  const trace = [];
   const transport = createTransportMount({
     channel: CHANNEL,
     endpoints: ENDPOINTS,
-    dispatch: (endpoint) => Promise.resolve({ ...REPLY, value: { endpoint } }),
-    trace: (line) => seen.push(line),
-    logger: overrides.logger,
+    dispatch: dispatch || (async (endpoint, payload) => {
+      calls.push({ endpoint, payload });
+      return { ok: true, value: { endpoint } };
+    }),
+    trace: (line) => trace.push(line),
+    logger: { info() {} },
   });
-  return { transport, seen };
+  return { transport, calls, trace };
 }
 
-function fakeRequest({ method = "POST", url, body, headers = {} }) {
-  const req = new EventEmitter();
-  req.method = method;
-  req.url = url;
-  req.headers = headers;
-  process.nextTick(() => {
-    if (body !== undefined) req.emit("data", Buffer.from(body, "utf8"));
-    req.emit("end");
-  });
-  return req;
-}
-
-function fakeResponse() {
-  const res = { statusCode: 0, headers: {}, body: "", ended: false };
-  res.writeHead = (code, headers) => {
-    res.statusCode = code;
-    res.headers = headers || {};
-  };
-  res.end = (chunk) => {
-    res.body += chunk === undefined ? "" : String(chunk);
-    res.ended = true;
-  };
-  return res;
-}
-
-function testFetchShellOwnsTheRoute() {
-  const { transport, seen } = makeTransport();
-  const routes = [];
-  const scope = {
-    connection: {
-      fetch: {
-        register: (route) => {
-          routes.push(route);
-          return () => {};
-        },
+function fakeScope(routes, opts = {}) {
+  const effects = [];
+  const connection = opts.noConnection ? undefined : {
+    fetch: {
+      register(route) {
+        routes.push(route);
+        return () => { const i = routes.indexOf(route); if (i >= 0) routes.splice(i, 1); };
       },
     },
-    webServer: { register: () => assert.fail("bridged shell must stay unused when the native one works") },
-    effect: (factory) => factory(),
   };
-  transport.mount(scope, "connection");
-  assert.equal(routes.length, ENDPOINTS.length, "one exact route per endpoint");
-  assert.deepEqual(
-    routes.map((route) => route.path).sort(),
-    ENDPOINTS.map((endpoint) => "/api" + CHANNEL + "/" + endpoint).sort(),
-  );
-  assert.equal(routes[0].methods[0], "POST");
-  assert.equal(routes[0].requestBody, "buffered");
-  assert.equal(transport.state.fetch, true);
-  assert.equal(transport.state.web, false);
-  assert.ok(seen.some((line) => line.startsWith("fetch gateway ready on /api" + CHANNEL)));
-}
-
-function testRpcShellAlone() {
-  const { transport, seen } = makeTransport();
-  const channels = [];
   const scope = {
-    connection: { rpc: { handle: (channel, handler) => { channels.push({ channel, handler }); return () => {}; } } },
-    effect: (factory) => factory(),
+    get(name) {
+      if (opts.throwGet) throw new Error("cannot read without inject");
+      return name === "connection" ? connection : undefined;
+    },
+    effect(factory, label) {
+      const dispose = factory();
+      effects.push({ dispose, label });
+      return () => {};
+    },
   };
-  transport.mount(scope, "connection");
-  assert.equal(channels.length, 1);
-  assert.equal(channels[0].channel, CHANNEL);
-  assert.equal(transport.state.rpc, true);
-  assert.ok(seen.some((line) => line === "rpc ready on " + CHANNEL));
+  if (connection !== undefined) scope.connection = connection;
+  return scope;
 }
 
-function mountBridge() {
-  const { transport, seen } = makeTransport();
+function request(body = "{}", contentType = "application/json") {
+  return new Request("http://127.0.0.1/api" + CHANNEL + "/get", {
+    method: "POST",
+    headers: { "content-type": contentType },
+    body,
+  });
+}
+
+test("mount registers every endpoint in the connection Fetch registry", () => {
   const routes = [];
-  const scope = {
-    /* 0.3.x shape: no usable connection surface at all. */
-    connection: {},
-    webServer: { register: (route) => { routes.push(route); return () => {}; } },
-    effect: (factory) => factory(),
-  };
-  transport.mount(scope, "webServer");
-  return { transport, seen, routes };
-}
-
-function testBridgeShellWhenConnectionIsGone() {
-  const { transport, seen, routes } = mountBridge();
-  assert.equal(routes.length, 1, "prefix route mounted once");
-  assert.equal(routes[0].kind, "prefix");
-  assert.equal(routes[0].path, "/api" + CHANNEL);
-  assert.equal(routes[0].auth, "anonymous");
-  assert.equal(transport.state.web, true);
-  assert.ok(seen.some((line) => line.startsWith("webserver prefix mounted on /api" + CHANNEL)));
-  assert.ok(
-    seen.some((line) => line.startsWith("transport[webServer]:")),
-    "the probe line records which capabilities the host exposed",
-  );
-}
-
-function testBridgedHandlerAnswersTheDispatcher() {
-  const handler = mountBridge().routes[0].handler;
-  const res = fakeResponse();
-  return handler(
-    fakeRequest({
-      url: "/api" + CHANNEL + "/get",
-      body: JSON.stringify({ sessionId: "s1" }),
-      headers: { "content-type": "application/json", origin: "http://127.0.0.1:4312" },
-    }),
-    res,
-  ).then(() => {
-    assert.equal(res.statusCode, 200);
-    assert.equal(res.headers["content-type"], "application/json; charset=utf-8");
-    assert.equal(res.headers["access-control-allow-origin"], "http://127.0.0.1:4312");
-    assert.deepEqual(JSON.parse(res.body).value, { endpoint: "get" });
-  });
-}
-
-function testBridgedHandlerRejectsUnknownEndpointAndBadBody() {
-  const handler = mountBridge().routes[0].handler;
-  const missing = fakeResponse();
-  let bad;
-  return handler(fakeRequest({ url: "/api" + CHANNEL + "/nope", body: "{}" }), missing).then(() => {
-    assert.equal(missing.statusCode, 404);
-    bad = fakeResponse();
-    return handler(fakeRequest({ url: "/api" + CHANNEL + "/get", body: "{oops" }), bad);
-  }).then(() => {
-    assert.equal(bad.statusCode, 400);
-  });
-}
-
-function testSecondMountDoesNotDoubleRegister() {
   const { transport } = makeTransport();
-  let registered = 0;
-  const scope = {
-    webServer: { register: () => { registered += 1; return () => {}; } },
-    effect: (factory) => factory(),
-  };
-  transport.mount(scope, "webServer");
-  transport.mount(scope, "webServer");
-  assert.equal(registered, 1, "a second waiter must not mount a duplicate prefix route");
-}
+  transport.mount(fakeScope(routes), "connection");
+  assert.equal(transport.state.fetch, true);
+  assert.deepEqual(routes.map((r) => r.path), ENDPOINTS.map((e) => "/api/dsh-auto-compaction/" + e));
+  for (const route of routes) {
+    assert.deepEqual(route.methods, ["POST"]);
+    assert.equal(route.requestBody, "buffered");
+    assert.equal(typeof route.fetch, "function");
+  }
+});
 
-function testRaisingServiceGettersAreSurvivable() {
-  const { transport, seen } = makeTransport();
-  const scope = {
-    get connection() { throw new Error("service not ready"); },
-    webServer: undefined,
-  };
-  transport.mount(scope, "connection");
+test("registered handlers answer the dispatcher envelope and validate requests", async () => {
+  const routes = [];
+  const { transport, calls } = makeTransport();
+  transport.mount(fakeScope(routes), "connection");
+  const getRoute = routes.find((r) => r.path.endsWith("/get"));
+
+  const ok = await getRoute.fetch(request('{"sessionId":"s1"}'));
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { ok: true, value: { endpoint: "get" } });
+  assert.deepEqual(calls[0], { endpoint: "get", payload: { sessionId: "s1" } });
+
+  const wrongType = await getRoute.fetch(request("{}", "text/plain"));
+  assert.equal(wrongType.status, 415);
+  const badBody = await getRoute.fetch(request("not json"));
+  assert.equal(badBody.status, 400);
+});
+
+test("a throwing dispatcher still answers with the error envelope", async () => {
+  const routes = [];
+  const { transport } = makeTransport(async () => { throw new Error("boom"); });
+  transport.mount(fakeScope(routes), "connection");
+  const getRoute = routes.find((r) => r.path.endsWith("/get"));
+  const response = await getRoute.fetch(request());
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, "auto-compaction/failed");
+  assert.equal(body.error.message, "boom");
+});
+
+test("a second mount is a no-op and keeps the original routes", () => {
+  const routes = [];
+  const { transport } = makeTransport();
+  transport.mount(fakeScope(routes), "connection");
+  assert.equal(routes.length, ENDPOINTS.length);
+  const second = [];
+  transport.mount(fakeScope(second), "waiter");
+  assert.equal(second.length, 0, "no duplicate routes on a later scope");
+  assert.equal(routes.length, ENDPOINTS.length);
+});
+
+test("missing or raising connection services never break mount", () => {
+  const routes = [];
+  const { transport } = makeTransport();
+  assert.doesNotThrow(() => transport.mount(fakeScope(routes, { noConnection: true, throwGet: true }), "x"));
   assert.equal(transport.state.fetch, false);
-  assert.equal(transport.state.rpc, false);
-  assert.equal(transport.state.web, false);
-  assert.ok(seen.some((line) => line.startsWith("transport[connection]: connection=no")));
-}
+  assert.doesNotThrow(() => transport.mount(fakeScope(routes, { noConnection: true }), "y"));
+  assert.equal(transport.state.fetch, false);
+});
 
-test("0.2.x: the native fetch registry owns every endpoint", testFetchShellOwnsTheRoute);
-test("legacy: a plain rpc channel still mounts", testRpcShellAlone);
-test("0.3.x: the bridged prefix route is the floor", testBridgeShellWhenConnectionIsGone);
-test("bridged handler answers with the dispatcher envelope", testBridgedHandlerAnswersTheDispatcher);
-test("bridged handler rejects unknown endpoints and malformed bodies", testBridgedHandlerRejectsUnknownEndpointAndBadBody);
-test("a second mount is a no-op", testSecondMountDoesNotDoubleRegister);
-test("a raising service getter never breaks the apply", testRaisingServiceGettersAreSurvivable);
+test("serviceOf reads get() first and falls back to the guarded property", () => {
+  assert.equal(serviceOf({ get: () => "via-get" }, "connection"), "via-get");
+  assert.equal(serviceOf({ get: () => { throw new Error("no"); }, connection: "via-prop" }, "connection"), "via-prop");
+  assert.equal(serviceOf({}, "connection"), undefined);
+});

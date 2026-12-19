@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ensureBundleLayer, mountTakeover, presetInventory, profileManifest, readTakenPresets } from "../lib/takeover-mount.js";
+import { mountTakeover, presetInventory, readTakenPresets } from "../lib/takeover-mount.js";
 
 /* The host's registry publishes a preset's plugin list as a YAML string, so the
  * stub has to hand back the same shape or the test proves nothing. */
@@ -18,16 +18,7 @@ const yaml = loadYaml();
 
 const SANDBOX = mkdtempSync(join(tmpdir(), "dsh-ac-mount-"));
 const PATCH = join(SANDBOX, "cordis.patch.yml");
-const MANIFEST = join(SANDBOX, "profile-package.json");
 process.env.DSH_HANDOFF_TAKEOVER_FILE = PATCH;
-/* Mounting normally keeps this package's bundle entry last in the profile
- * manifest; a test must never write the real one. */
-process.env.DSH_PROFILE_MANIFEST = MANIFEST;
-
-const MANIFEST_TEXT = JSON.stringify({
-  name: "web",
-  dsh: { profile: { bundles: ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-preset-pack"] } },
-}, null, 2) + "\n";
 
 /* The row this package ships by hand; the managed block is appended beside it. */
 const SHIPPED = [
@@ -203,60 +194,7 @@ test("a failed document read keeps the shipped rows instead of wiping them", asy
   assert.equal(readFileSync(PATCH, "utf8"), good, "a transient host failure rewrote the shipped rows");
 });
 
-/* Layer order decides coverage: a takeover row is an update of a preset row
- * that must already exist, so this package's bundle entry belongs last. */
-test("the bundle entry is appended when it is missing", () => {
-  const result = ensureBundleLayer(MANIFEST_TEXT);
-  assert.equal(result.changed, true);
-  const bundles = JSON.parse(result.text).dsh.profile.bundles;
-  assert.deepEqual(bundles, ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-preset-pack", "dsh-auto-compaction"]);
-});
 
-test("an entry that sits before another preset's is moved to the end", () => {
-  const text = JSON.stringify({ dsh: { profile: { bundles: ["dsh-auto-compaction", "dsh-preset-pack"] } } }, null, 2);
-  const bundles = JSON.parse(ensureBundleLayer(text).text).dsh.profile.bundles;
-  assert.deepEqual(bundles, ["dsh-preset-pack", "dsh-auto-compaction"]);
-});
-
-test("an entry already last changes nothing", () => {
-  const text = JSON.stringify({ dsh: { profile: { bundles: ["dsh-preset-pack", "dsh-auto-compaction"] } } }, null, 2);
-  const result = ensureBundleLayer(text);
-  assert.equal(result.changed, false);
-  assert.equal(result.text, text);
-});
-
-test("a manifest without the array is left alone with a reason", () => {
-  const result = ensureBundleLayer('{"name":"web"}\n');
-  assert.equal(result.changed, false);
-  assert.match(result.reason, /no dsh\.profile\.bundles/);
-});
-
-/* Every test above pins DSH_PROFILE_MANIFEST, so the fallback path shipped
- * untested and 0.2.4 crashed its first activation with `path is not defined`.
- * This case must stay free of env overrides. */
-test("the manifest path resolves without env overrides", () => {
-  const savedManifest = process.env.DSH_PROFILE_MANIFEST;
-  const savedAppData = process.env.APP_DATA;
-  delete process.env.DSH_PROFILE_MANIFEST;
-  delete process.env.APP_DATA;
-  try {
-    assert.match(profileManifest(), /dsh-desktop[\\/]harness[\\/]profiles[\\/]web[\\/]package\.json$/);
-  } finally {
-    process.env.DSH_PROFILE_MANIFEST = savedManifest;
-    if (savedAppData === undefined) delete process.env.APP_DATA;
-    else process.env.APP_DATA = savedAppData;
-  }
-});
-
-test("mounting keeps the bundle entry last without touching other fields", async () => {
-  writeFileSync(MANIFEST, MANIFEST_TEXT, "utf8");
-  writeFileSync(PATCH, SHIPPED, "utf8");
-  await mountTakeover(stubCtx());
-  const before = JSON.parse(MANIFEST_TEXT);
-  const after = JSON.parse(readFileSync(MANIFEST, "utf8"));
-  assert.deepEqual(after.dsh.profile.bundles.slice(0, -1), before.dsh.profile.bundles, "existing bundle order changed");
-  assert.equal(after.dsh.profile.bundles.at(-1), "dsh-auto-compaction");
-});
 
 test("readRowMaxTokens reads the cap from the shipped block only", async () => {
   const { readRowMaxTokens } = await import("../lib/takeover-mount.js");

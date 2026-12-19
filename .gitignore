@@ -5,3 +5,6 @@ node_modules/
 *.bak-scope
 *.bak
 
+/prototype/
+/.codebase-memory/
+package-lock.json

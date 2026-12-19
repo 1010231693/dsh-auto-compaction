@@ -181,9 +181,13 @@ test("tab view renders the master-detail layout for a compaction event", () => {
   const detail = tree.children[1];
   assert.equal(rail.props.className, "dsh-ct-rail");
   assert.equal(detail.props.className, "dsh-ct-detail");
-  // Rail: one selectable event row, marked active by default (latest).
-  assert.equal(rail.children[1].children.length, 1);
-  assert.equal(rail.children[1].children[0].props.className, "dsh-ct-ev on");
+  // Rail: one selectable event row in the chosen style, active by default (latest).
+  const eventsWrap = rail.children[1];
+  assert.equal(eventsWrap.props.className, "dsh-ct-events");
+  const list = eventsWrap.children[0];
+  assert.equal(list.props.className, "dsh-tlf dsh-tlf--ember");
+  assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].props.className, "dsh-tlf-ev dsh-tlf-ev--ember on");
   // Detail: ring and metric rows sit side by side, the doc fills the rest.
   const split = findByClass(detail, "dsh-ct-top");
   assert.ok(split, "split top section");
@@ -201,6 +205,17 @@ test("tab view renders the master-detail layout for a compaction event", () => {
   // The gate row is gone, and the duration no longer repeats the summary time.
   assert.doesNotMatch(text, /闸门/);
   assert.doesNotMatch(text, /（摘要/);
+});
+
+test("the tab rail applies the selected timeline style", () => {
+  for (const style of ["ember", "capsule", "ring", "quiet", "bars"]) {
+    stateQueue = [0, [SAMPLE_EVENT], -1, true, { enabled: true, position: "tab", style }];
+    const tree = api.CompactionTabView({ connection: null, sessionId: "s1" });
+    const list = tree.children[0].children[1].children[0];
+    assert.equal(list.props.className, "dsh-tlf dsh-tlf--" + style);
+    assert.equal(list.children[0].props.className, "dsh-tlf-ev dsh-tlf-ev--" + style + " on");
+    assert.equal(list.props.style["--tlf-accent"], "#f14b0b");
+  }
 });
 
 test("mid-task compaction is labelled as mid-turn, not idle", () => {
@@ -226,6 +241,9 @@ const SAVED = {
   timelineEnabled: true,
   timelinePosition: "chat",
   timelineStyle: "ember",
+  midTaskEnabled: true,
+  midTaskTriggerTokens: 30000,
+  windowTriggers: {},
   defaultSummaryMaxTokens: 12288,
 };
 const INVENTORY = {
@@ -243,76 +261,159 @@ const INVENTORY = {
   effective: 1,
   reason: "",
 };
+const WINDOWS = {
+  windows: [
+    { tokens: 512000, models: [{ name: "SC117-500k" }, { name: "SC117-生图-500K" }] },
+    { tokens: 800000, models: [{ name: "Swift-800K" }] },
+    { tokens: 1048576, models: [{ name: "SC117-1M" }, { name: "Swift-1M" }, { name: "DeepSeek-V4.1-Flash" }, { name: "DeepSeek-V4-Pro" }] },
+  ],
+  failures: [],
+};
 
-function renderSection(draft) {
-  stateQueue = [0, SAVED, draft, { loading: false, error: "", saving: false, saved: false },
-    { loading: false, error: "", value: INVENTORY }, 0, null];
+function renderSection(draft, opts) {
+  opts = opts || {};
+  stateQueue = [0, SAVED, draft || SAVED,
+    { loading: false, error: "", saving: false, saved: false, note: "" },
+    { loading: false, error: "", value: INVENTORY },
+    0, null,
+    { loading: false, error: "", value: opts.windows === undefined ? WINDOWS : opts.windows },
+    opts.tab || "default"];
   return api.Section({ connection: {}, sessionId: "s1" });
 }
 
-test("settings section keeps the preset chips and drops the scope report", () => {
+test("settings section follows the redesigned layout and drops old blurbs", () => {
+  const tree = renderSection(SAVED);
+  const text = textOf(tree);
+  assert.match(text, /会话压缩/);
+  for (const heading of ["接管", "触发", "摘要", "显示"]) assert.ok(text.includes(heading), heading);
+  assert.match(text, /默认（1M）/);
+  assert.match(text, /500K2/);
+  assert.match(text, /800K1/);
+  assert.match(text, /1M4/);
+  assert.match(text, /预算 1\.03M · 90% ≈ 925,718 tokens · 余 102,858/);
+  assert.match(text, /已用 1019K/);
+  assert.match(text, /触发点 926K/);
+  assert.match(text, /保留尾 ≈ 165K/);
+  assert.match(text, /中途线 30K/);
+  assert.match(text, /默认档 · 未单独设置的窗口自动继承/);
+  assert.doesNotMatch(text, /压缩失败提示/);
+  assert.doesNotMatch(text, /它是怎么压缩的/);
+  assert.doesNotMatch(text, /（保存后生效）/);
+  const link = findByClass(tree, "dac-fb-btn");
+  assert.ok(link, "feedback link");
+  assert.equal(link.type, "a");
+  assert.equal(link.props.href, "https://github.com/1010231693/dsh-auto-compaction/issues/new");
+  assert.equal(link.props.target, "_blank");
+  assert.match(link.props.rel, /noopener/);
+  assert.match(textOf(link), /意见反馈/);
+});
+
+test("window tab: an override shows its own trigger and mid-task values", () => {
+  const draft = Object.assign({}, SAVED, { windowTriggers: { "512000": { thresholdRatio: 0.85, midTaskTriggerTokens: 50000 } } });
+  const text = textOf(renderSection(draft, { tab: "512000" }));
+  assert.match(text, /已单独设置/);
+  assert.match(text, /恢复继承默认（1M）/);
+  assert.match(text, /预算 492K · 85% ≈ 418,200 tokens · 余 73,800/);
+  assert.match(text, /已用 462K/);
+  assert.match(text, /触发点 418K/);
+  assert.doesNotMatch(text, /默认档 · 未单独设置的窗口自动继承/);
+});
+
+test("window tab without an override inherits the default (1M) settings", () => {
+  const text = textOf(renderSection(SAVED, { tab: "800000" }));
+  assert.match(text, /继承默认（1M）/);
+  assert.match(text, /预算 780K · 90% ≈ 702,000 tokens · 余 78,000/);
+  assert.doesNotMatch(text, /已单独设置/);
+});
+
+test("numbers change with the saved ratio and mid-task trigger", () => {
+  const draft = Object.assign({}, SAVED, { thresholdRatio: 0.8, midTaskTriggerTokens: 40000 });
+  const text = textOf(renderSection(draft));
+  assert.match(text, /预算 1\.03M · 80% ≈ 822,861 tokens · 余 205,715/);
+  assert.match(text, /已用 1009K/);
+  assert.match(text, /触发点 823K/);
+  assert.match(text, /中途线 40K/);
+});
+
+test("unsaved fields are counted in the header", () => {
+  assert.match(textOf(renderSection(Object.assign({}, SAVED, { thresholdRatio: 0.75 }))), /● 1 项未保存/);
+  assert.match(textOf(renderSection(Object.assign({}, SAVED, { windowTriggers: { "800000": { thresholdRatio: 0.8, midTaskTriggerTokens: 30000 } } }))), /● 1 项未保存/);
+  assert.match(textOf(renderSection(Object.assign({}, SAVED, { presets: ["local", "ptc"], displayStyle: "strip" }))), /● 2 项未保存/);
+  assert.match(textOf(renderSection(SAVED)), /已保存/);
+});
+
+test("window tabs follow live models: stale overrides disappear and selection falls back", () => {
+  const draft = Object.assign({}, SAVED, {
+    windowTriggers: {
+      "80000": { thresholdRatio: 0.5, midTaskTriggerTokens: 20000 },
+      "512000": { thresholdRatio: 0.85, midTaskTriggerTokens: 50000 },
+    },
+  });
+  const tree = renderSection(draft, { tab: "80000" });
+  const text = textOf(tree);
+  assert.doesNotMatch(text, /80K/);
+  assert.match(text, /默认档 · 未单独设置的窗口自动继承/);
+  assert.match(text, /500K/);
+  assert.match(text, /已用 1019K/);
+});
+
+test("saved overrides stay available as a fallback when the window query fails", () => {
+  const draft = Object.assign({}, SAVED, {
+    windowTriggers: { "80000": { thresholdRatio: 0.5, midTaskTriggerTokens: 20000 } },
+  });
+  const text = textOf(renderSection(draft, { tab: "80000", windows: null }));
+  assert.match(text, /80K/);
+  assert.match(text, /已单独设置/);
+});
+
+test("display section keeps both style groups and all five timeline styles", () => {
   const text = textOf(renderSection(SAVED));
-  assert.match(text, /生效范围/);
-  assert.match(text, /standard/, "chips still come from the scope inventory");
-  assert.doesNotMatch(text, /当前生效情况|已由插件压缩|重新读取/);
-  assert.doesNotMatch(text, /保存后生效/, "a saved page shows no pending hint");
-});
-
-test("each unsaved field marks its own title as pending", () => {
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { presets: ["local", "ptc"] }))),
-    /生效范围（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { scope: "global" }))),
-    /生效范围（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { thresholdRatio: 0.75 }))),
-    /压缩触发点（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { displayStyle: "strip" }))),
-    /压缩中样式（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { summaryMaxTokens: 16000 }))),
-    /摘要上限（保存后生效）/);
-});
-
-test("settings section adds the mid-task water-level block", () => {
-  const text = textOf(renderSection(Object.assign({}, SAVED, {
-    midTaskEnabled: true, midTaskTriggerTokens: 40000, suppressFailureHint: false,
-  })));
-  assert.match(text, /任务中途压缩/);
-  assert.match(text, /触发线 · 已用 210,000/);
-  assert.match(text, /40,000/);
-  assert.match(text, /逐字保留尾部 ≈ 36,800/);
-  assert.match(text, /压缩失败提示/);
-});
-
-test("mid-task fields mark their own titles as pending", () => {
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { midTaskEnabled: true }))),
-    /任务中途压缩（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { midTaskTriggerTokens: 40000 }))),
-    /任务中途压缩（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { suppressFailureHint: true }))),
-    /压缩失败提示（保存后生效）/);
-});
-
-
-test("display section nests two parallel sub-titles and all five timeline styles", () => {
-  const text = textOf(renderSection(SAVED));
-  assert.match(text, /压缩显示方式/);
   assert.match(text, /压缩中样式/);
   assert.match(text, /压缩时间线/);
-  assert.match(text, /时间线样式/);
-  for (const label of ["火种刻度", "胶囊流", "环相", "静默刻度", "比例柱"]) {
+  for (const label of ["轨道环", "状态条", "进度环", "顶部条", "右上角", "火种刻度", "胶囊流", "环相", "静默刻度", "比例柱"]) {
     assert.ok(text.includes(label), label);
   }
-  // The two explanatory blurbs were removed on purpose.
-  assert.doesNotMatch(text, /选择压缩进行时在会话里的提示样式/);
-  assert.doesNotMatch(text, /把每次压缩的时间、用时和字数显示在会话里/);
 });
 
-test("timeline position and style pending markers sit on the timeline title", () => {
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { timelineStyle: "capsule" }))),
-    /压缩时间线（保存后生效）/);
-  assert.match(textOf(renderSection(Object.assign({}, SAVED, { timelinePosition: "tab" }))),
-    /压缩时间线（保存后生效）/);
-  assert.doesNotMatch(textOf(renderSection(Object.assign({}, SAVED, { timelineStyle: "capsule" }))),
-    /时间线样式（保存后生效）/);
+test("the preview follows the timeline position: chat chain vs tab page", () => {
+  const chat = renderSection(SAVED);
+  const chatBox = findByClass(chat, "dac-tlbox");
+  assert.ok(chatBox, "display preview box");
+  assert.equal(chatBox.children.length, 1);
+  assert.equal(chatBox.children[0].type.name, "TimelineStylePreview");
+  assert.equal(findByClass(chat, "dac-tabprev"), null);
+
+  const tab = renderSection(Object.assign({}, SAVED, { timelinePosition: "tab" }));
+  const tabBox = findByClass(tab, "dac-tlbox");
+  assert.ok(tabBox, "display preview box");
+  assert.equal(tabBox.children.length, 1);
+  assert.equal(tabBox.children[0].type.name, "CompactionTabPreview");
+  // The mock is a plain tree (no hook-bearing children), so render it now.
+  const preview = tabBox.children[0].type(tabBox.children[0].props);
+  assert.equal(preview.props.className, "dac-tabprev");
+  const text = textOf(preview);
+  for (const label of ["对话", "轨迹", "压缩", "压缩事件", "09:21:33", "09:29:33", "09:38:33", "1 m 01 s", "2,049 字"]) {
+    assert.ok(text.includes(label), label);
+  }
+  const list = preview.children[0].children[2].children[0];
+  assert.equal(list.props.className, "dsh-tlf dsh-tlf--ember dsh-tlf--compact");
+  assert.equal(list.children.length, 3, "three sample events");
+  assert.match(list.children[2].props.className, / on$/);
+  assert.equal(findByClass(preview, "dsh-tl-list"), null, "gutter chain is not part of the tab mock");
+});
+
+test("the compaction tab preview follows all five timeline styles", () => {
+  for (const style of ["ember", "capsule", "ring", "quiet", "bars"]) {
+    const draft = Object.assign({}, SAVED, { timelinePosition: "tab", timelineStyle: style });
+    const box = findByClass(renderSection(draft), "dac-tlbox");
+    const preview = box.children[0].type(box.children[0].props);
+    const list = preview.children[0].children[2].children[0];
+    assert.equal(list.props.className, "dsh-tlf dsh-tlf--" + style + " dsh-tlf--compact");
+    assert.equal(list.children.length, 3);
+    for (const row of list.children) {
+      assert.ok(row.props.className.includes("dsh-tlf-ev--" + style), row.props.className);
+    }
+  }
 });
 
 const CHAIN_EVENTS = [
@@ -398,7 +499,7 @@ const RAISE_HINT = {
 };
 
 function renderHint(hint, prefs) {
-  stateQueue = [0, hint, prefs, 0, false, false];
+  stateQueue = [0, hint, prefs, 0, false];
   return api.FailureHint({ connection: {}, sessionId: "s1" });
 }
 
@@ -408,7 +509,7 @@ test("failure hint explains an idle failure with the live numbers", () => {
   assert.match(text, /245,000 \/ 250,000/);
   assert.match(text, /5,000/);
   assert.match(text, /启用任务中途压缩/);
-  assert.match(text, /不再提示这类失败/);
+  assert.doesNotMatch(text, /不再提示这类失败/);
 });
 
 test("failure hint explains a too-small trigger and offers the raise", () => {
@@ -418,8 +519,9 @@ test("failure hint explains a too-small trigger and offers the raise", () => {
   assert.match(text, /把触发余量提高到 40,000/);
 });
 
-test("failure hint stays hidden when notices are off or already cleared", () => {
-  assert.equal(renderHint(ENABLE_HINT, { suppressFailureHint: true }), null);
+test("failure hint is always on; a cleared hint stays hidden", () => {
+  // The old suppress switch no longer removes the dialog.
+  assert.ok(renderHint(ENABLE_HINT, { suppressFailureHint: true }));
   assert.equal(renderHint(Object.assign({}, RAISE_HINT, { at: 500 }), { hintClearedAt: 1000 }), null);
 });
 
@@ -451,9 +553,10 @@ test("an English UI renders the settings page in English", () => {
   try {
     const text = textOf(renderSection(SAVED));
     assert.match(text, /Enable plugin/);
-    assert.match(text, /Mid-task compaction/);
+    assert.match(text, /Default \(1M\)/);
+    assert.match(text, /Mid-task/);
     assert.doesNotMatch(text, /启用插件/);
-    assert.doesNotMatch(text, /任务中途压缩/);
+    assert.doesNotMatch(text, /默认（1M）/);
   } finally {
     enableLocale("zh");
   }
@@ -465,8 +568,7 @@ test("a Japanese UI renders the settings page in Japanese", () => {
   try {
     const text = textOf(renderSection(SAVED));
     assert.match(text, /プラグインを有効化/);
-    assert.match(text, /圧縮タイムライン/);
-    assert.match(text, /圧縮の仕組み/);
+    assert.match(text, /デフォルト（1M）/);
     assert.doesNotMatch(text, /启用插件/);
     assert.doesNotMatch(text, /它是怎么压缩的/);
   } finally {
@@ -480,7 +582,7 @@ test("a Spanish UI renders the settings page in Spanish", () => {
   try {
     const text = textOf(renderSection(SAVED));
     assert.match(text, /Habilitar plugin/);
-    assert.match(text, /Línea de tiempo de compresión/);
+    assert.match(text, /Predeterminado \(1M\)/);
     assert.doesNotMatch(text, /启用插件/);
   } finally {
     enableLocale("zh");
@@ -492,7 +594,7 @@ test("a BCP47 locale tag selects its primary language", () => {
   try {
     const text = textOf(renderSection(SAVED));
     assert.match(text, /Ativar plugin/);
-    assert.match(text, /Linha do tempo da compactação/);
+    assert.match(text, /Padrão \(1M\)/);
     assert.doesNotMatch(text, /启用插件/);
   } finally {
     enableLocale("zh");
@@ -542,13 +644,23 @@ test("English rows use 12-hour time, Chinese keeps 24-hour", () => {
 });
 
 test("the UI language is mirrored to the node half", () => {
-  const calls = enableLocale("en");
+  const previous = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = (url, init) => {
+    let payload = {};
+    try { payload = JSON.parse(String(init && init.body || "{}")); } catch (e) { payload = {}; }
+    requests.push({ url: String(url), payload });
+    return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, value: {} }) });
+  };
   try {
-    const pref = calls.filter((c) => c.endpoint === "pref").pop();
-    assert.ok(pref, "pref RPC called");
+    enableLocale("en");
+    const pref = requests.filter((r) => /\/dsh-auto-compaction\/pref$/.test(r.url)).pop();
+    assert.ok(pref, "pref request sent");
     assert.equal(pref.payload.uiLocale, "en");
+    assert.doesNotMatch(pref.url, /^https?:\/\//, "same-origin relative route");
   } finally {
     enableLocale("zh");
+    globalThis.fetch = previous;
   }
 });
 

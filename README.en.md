@@ -4,7 +4,7 @@
 
 [中文](README.md) | English
 
-**A session auto-compaction plugin that is friendly to local models: the trigger point is configurable, compaction does not make the local engine re-read the whole history, and the model writes a structured handoff summary from the prefix that is already cached. Trigger ratio, summary template, display style and per-preset scope are all configurable. Install it, restart DSH and it takes over; uninstall it and native DSH compaction comes back.**
+**A session auto-compaction plugin that is friendly to local models: the trigger point is configurable, including per context-window tiers; compaction does not make the local engine re-read the whole history, and the model writes a structured handoff summary from the prefix that is already cached. Trigger ratio, mid-task compaction, summary template, display styles and per-preset scope are all configurable. Install it, restart DSH and it takes over; uninstall it and native DSH compaction comes back.**
 
 ## Quick start
 
@@ -17,25 +17,27 @@
 - **No extra full prefill**: the summarization round replays the conversation's own prefix, so the provider's KV cache still hits.
 - **Never interrupts a task**: it runs only on `agent/status === idle` / `turn/end` (mid-task compaction can be enabled if you would rather not risk draining the window).
 - **Monotonic ratio**: the ratio applies to "usable input budget = window − reserved output", capped by the headroom, so 0–100% all mean something.
+- **Per-window tiers**: reads the context window of every connected model (for example 500K / 800K / 1M) and lets each tier set its own trigger point and mid-task margin; windows without an override inherit the default tier (initially 1M). Entering the settings page always refreshes the tiers against the models currently connected, so a tier that no longer exists is not kept around.
 - **History stays recoverable**: it goes through DSH's own compaction transaction (`surfaceOp: replace`); old messages stay in the session log and rewind still works.
 - **Editable template**: a Markdown template read on every compaction, so edits apply without a restart. One file per language (`template.md` / `template.en.md`), both written at startup and picked by the UI language, so the path the settings card shows always exists.
 - **Visible while it runs**: a live status indicator (phase, elapsed time, queued-message hint) plus a closing notice on success or failure.
-- **Five progress styles**: orbit ring (default), status bar above the composer, central progress ring, top loading bar, corner card. Saved value applies from the next compaction. Every overlay uses an opaque surface, so no text bleeds through.
+- **Five progress styles**: orbit ring (default), status bar, progress ring, top bar, top-right corner card. Saved value applies from the next compaction. Every overlay uses an opaque surface, so no text bleeds through.
+- **A denser settings page**: two-column console, window-length tier tabs, live budget readout and ruler legend; progress styles, timeline styles and the "Compaction tab" preview switch instantly. Green marks enabled/taken-over states, amber marks caution or overrides, red marks unsaved changes, and blue covers actions and links.
 - **Timeline in two places**: the compaction timeline can be turned off, or shown as a bead chain on the left of the chat, or in an appended "Compaction" tab whose master-detail view lists every compaction and its summary.
-- **Five timeline styles**: ember ticks (default), capsule flow, phase rings, quiet ticks, proportional bars — switchable in settings with a live preview, and all five share the same pitch/degradation rules so long histories behave consistently.
+- **Five timeline styles**: ember ticks (default), capsule flow, phase rings, quiet ticks, proportional bars — switchable in settings with a live preview; when "Compaction tab" is chosen the preview mirrors that tab and the same five styles apply to its event list. All five share the same pitch/degradation rules so long histories behave consistently.
 
 <p align="center"><img src="docs/timeline-detail-en.png" width="620" alt="Compaction detail: full summary with local word count and metrics"></p>
 
 ## Compatibility
 
-- **DSH 0.2.x / 0.3.x (including 0.3.0-rc.1)**: the plugin probes the transport each host offers — older hosts use `connection.rpc` and the `/api` fetch gateway, 0.3.x mounts its own `/api/dsh-auto-compaction` prefix route on the host `webServer`. No manual switch or config edit.
+- **DSH 0.3.x (0.3.0-rc.4 and later)**: uses the host `connection.fetch` gateway and bundle patch; no legacy transport bridge or manual switch.
 - **Node.js**: `^22.19.0 || >=24.0.0` (matches `engines.node`).
 
 ## Changelog
 
-- **0.6.6**: adapted to DSH 0.3.x and fixed the settings page failing to open; compatible with DSH 0.2.x and 0.3.x (including 0.3.0-rc.1).
-- **0.6.5**: fixes an occasional misalignment of the compaction timeline position.
-- **0.6.4**: the settings label now follows the interface language the moment you switch, instead of showing the previous one.
+- **0.7.0**: redesigned settings page with per-context-window compaction tiers; entering the page always refreshes the tiers against connected models so retired windows (such as a temporary 80K tier after restoring 800K) no longer linger, and all five timeline styles now apply to the Compaction tab.
+- **0.6.7**: fixes built-in presets getting stuck behind the takeover block after a DSH upgrade; the block now rebuilds from the current DSH preset declarations.
+- **0.6.6**: adapted to DSH 0.3.x and fixed the settings page failing to open.
 
 ## Trigger formula
 
@@ -60,9 +62,9 @@ There are two ways back to native, and neither touches a config file:
 
 ## Known limitations
 
-- Verified on the web/desktop profile only (`dsh` 0.2.x).
+- Verified on the web/desktop profile only (`dsh` 0.3.x).
 - Summaries are lossy: details that never made it into the summary cannot be recovered from the context (the old messages are still in the session log for reading/rewind).
-- The settings page depends on DSH's `connection.rpc`, `settings.section` and `agentPresets` services — host internals that may change in a future DSH release.
+- The settings page depends on DSH's `connection.fetch`, `settings.section` and `conversation.view` slots — host internals that may change in a future DSH release.
 
 ## License
 

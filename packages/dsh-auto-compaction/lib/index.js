@@ -13,10 +13,9 @@
  */
 import z from "@deepseek-ai/schemastery";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { execFile, spawn } from "node:child_process";
+import { join } from "node:path";
+import { spawn } from "node:child_process";
 import { mountTakeover, presetInventory, readRowMaxTokens } from "./takeover-mount.js";
 import { installRootAutoGuard } from "./root-auto-guard.js";
 import { normalizeTimelinePosition, normalizeTimelineStyle } from "./timeline-prefs.js";
@@ -63,7 +62,6 @@ function readStatus(sessionId) {
     return undefined;
   }
 }
-const requireFromUi = createRequire(import.meta.url);
 
 /**
  * Read the append-only compaction history. Same shape the engine writes, read
@@ -213,100 +211,6 @@ async function handleOpen(ctx, request, target) {
     : { ok: false, error: { code: "auto-compaction/open-failed", message: "explorer failed to start" } };
 }
 
-function scopeScriptPath() {
-  try {
-    const entry = requireFromUi.resolve("dsh-auto-compaction-engine");
-    return join(dirname(entry), "..", "scripts", "preset-scope.mjs");
-  } catch {
-    return join(homedir(), ".dsh-local-pkgs", "dsh-auto-compaction-engine", "scripts", "preset-scope.mjs");
-  }
-}
-
-function execSwitchOnce(command, env, script, action) {
-  return new Promise((resolve, reject) => {
-    execFile(command, [script, action], { timeout: 6000, windowsHide: true, env }, (error, stdout, stderr) => {
-      if (error) {
-        error.stdout = stdout;
-        error.stderr = stderr;
-        reject(error);
-        return;
-      }
-      resolve({ stdout, stderr });
-    });
-  });
-}
-
-/**
- * Run one preset-scope action. `node` is the normal path; the Electron binary
- * with ELECTRON_RUN_AS_NODE is the fallback when the host has no node on PATH.
- */
-async function runScope(action) {
-  const script = scopeScriptPath();
-  if (!existsSync(script)) {
-    const message = "preset-scope.mjs not found: " + script;
-    trace("scope " + action + " failed: " + message);
-    return { ok: false, message };
-  }
-  const explicit = process.env.DSH_NODE;
-  const attempts = typeof explicit === "string" && explicit.trim().length > 0
-    ? [{ command: explicit.trim(), env: process.env }]
-    : [
-      { command: "node", env: process.env },
-      { command: process.execPath, env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } },
-    ];
-  let lastError;
-  for (const attempt of attempts) {
-    try {
-      const result = await execSwitchOnce(attempt.command, attempt.env, script, action);
-      const output = `${result.stdout ?? ""}`.trim();
-      const noise = `${result.stderr ?? ""}`.trim();
-      trace("scope " + action + " ok" + (output ? " | " + output : "") + (noise ? " | " + noise : ""));
-      return { ok: true, output, noise };
-    } catch (error) {
-      lastError = error;
-      if (error?.code !== "ENOENT") break;
-    }
-  }
-  const output = `${lastError?.stdout ?? ""}${lastError?.stderr ?? ""}`.trim();
-  const message = (lastError?.message ?? String(lastError)) + (output ? "\n" + output : "");
-  trace("scope " + action + " failed: " + message);
-  return { ok: false, message };
-}
-
-/**
- * Hand compaction back where the old mechanism left it.
- *
- * Up to 0.2.x the takeover was written into the user's own preset files plus a
- * root-level guard in the profile patch. Those rows now live inside this
- * package, so a leftover switch would mount two providers in the same realm and
- * DSH would refuse to start. Detection goes through the script's own read-only
- * report rather than a second YAML parser; the revert runs once and is recorded
- * so later boots skip the subprocess entirely.
- */
-async function revertLegacyTakeover(ctx) {
-  const settings = readSettings();
-  if (settings?.legacyRevertedAt !== undefined) return { reverted: false, skipped: "already" };
-  const state = await runScope("state");
-  if (!state.ok) return { reverted: false, reason: state.message };
-  const line = String(state.output ?? "").split(/\r?\n/).filter(Boolean).pop() ?? "";
-  let value;
-  try {
-    value = JSON.parse(line);
-  } catch {
-    return { reverted: false, reason: "unreadable legacy state" };
-  }
-  const legacy = Number(value?.taken) > 0 || value?.rootGuard === "off";
-  if (!legacy) return { reverted: false, legacy: false };
-
-  const disabled = await runScope("disable");
-  if (!disabled.ok) return { reverted: false, reason: disabled.message };
-
-  writeSettings(ctx, { ...settings, legacyRevertedAt: new Date().toISOString() });
-  trace(`legacy takeover reverted: taken=${value?.taken}/${value?.total} rootGuard=${value?.rootGuard}`);
-  ctx.logger?.info?.("[handoff-ui] 旧版接管残留已恢复为原生压缩（预设文件与根级守卫）");
-  return { reverted: true, taken: value?.taken, total: value?.total };
-}
-
 const CHANNEL = "/dsh-auto-compaction";
 
 function readSettings() {
@@ -318,12 +222,39 @@ function readSettings() {
   }
 }
 
+/**
+ * Validate persisted per-window trigger overrides. Keys are exact context
+ * window sizes in tokens as decimal strings ("512000"); values carry a
+ * fraction in (0, 1] and/or a remaining-token trigger. Anything malformed is
+ * dropped so a hand-edited settings.json cannot break a session.
+ */
+function normalizeWindowTriggers(raw) {
+  const out = {};
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const key of Object.keys(raw)) {
+    if (!/^\d+$/.test(key)) continue;
+    const tokens = Number(key);
+    if (!Number.isSafeInteger(tokens) || tokens <= 0 || tokens > 1e9) continue;
+    const entry = raw[key];
+    if (entry === null || typeof entry !== "object") continue;
+    const next = {};
+    const ratio = Number(entry.thresholdRatio);
+    if (Number.isFinite(ratio) && ratio > 0) next.thresholdRatio = Math.max(0.01, Math.min(1, ratio));
+    const mid = Number(entry.midTaskTriggerTokens);
+    if (Number.isInteger(mid) && mid >= MIN_MID_TASK_TRIGGER) next.midTaskTriggerTokens = mid;
+    if (next.thresholdRatio !== undefined || next.midTaskTriggerTokens !== undefined) {
+      out[String(tokens)] = next;
+    }
+  }
+  return out;
+}
+
 function sanitize(payload) {
   const pct = Number(payload?.thresholdRatio);
   const ratio = Number.isFinite(pct) ? Math.max(1, Math.min(100, pct)) : 90;
   const presets = Array.isArray(payload?.presets)
     ? payload.presets.filter((v) => typeof v === "string" && v.trim().length > 0)
-    : String(payload?.presets ?? "").split(/[,，s]+/).filter((v) => v.trim().length > 0);
+    : String(payload?.presets ?? "").split(/[,，\s]+/).filter((v) => v.trim().length > 0);
   const cap = Number(payload?.summaryMaxTokens);
   const next = {
     enabled: payload?.enabled !== false,
@@ -336,7 +267,7 @@ function sanitize(payload) {
     timelinePosition: normalizeTimelinePosition(payload?.timelinePosition),
     timelineStyle: normalizeTimelineStyle(payload?.timelineStyle),
     midTaskEnabled: payload?.midTaskEnabled === true,
-    suppressFailureHint: payload?.suppressFailureHint === true,
+    windowTriggers: normalizeWindowTriggers(payload?.windowTriggers),
   };
   const locale = normalizeUiLocale(payload?.uiLocale);
   if (locale) next.uiLocale = locale;
@@ -368,7 +299,7 @@ function settingsPayload(stored) {
     summaryMaxTokens: stored?.summaryMaxTokens,
     midTaskEnabled: stored?.midTaskEnabled,
     midTaskTriggerTokens: stored?.midTaskTriggerTokens,
-    suppressFailureHint: stored?.suppressFailureHint,
+    windowTriggers: stored?.windowTriggers,
     hintClearedAt: stored?.hintClearedAt,
     docFontSize: stored?.docFontSize,
     uiLocale: stored?.uiLocale,
@@ -389,6 +320,10 @@ async function settingsView(stored) {
     timelineEnabled: value.timelineEnabled !== false,
     timelinePosition: normalizeTimelinePosition(value.timelinePosition),
     timelineStyle: normalizeTimelineStyle(value.timelineStyle),
+    windowTriggers: normalizeWindowTriggers(value.windowTriggers),
+    // The failure dialog is always on; older settings that stored
+    // suppressFailureHint: true are ignored from here on.
+    suppressFailureHint: false,
     docFontSize: normalizeDocFontSize(value.docFontSize),
     uiLocale: locale,
     // `templateFile` stays whatever the user typed (empty = follow the UI
@@ -397,6 +332,61 @@ async function settingsView(stored) {
     defaultTemplate: effectiveTemplateFile(locale, ""),
     defaultSummaryMaxTokens: (await readRowMaxTokens()) ?? FALLBACK_SUMMARY_TOKENS,
   };
+}
+
+/**
+ * Read every model this DSH instance currently exposes together with its real
+ * context window, grouped by window size. Uses the public LLM service:
+ * listProviders() -> listModels(provider) -> resolveModelInfo(provider, model)
+ * whose `context.contextWindow` is the same value the compaction engine uses
+ * when it decides the trigger for a session.
+ */
+async function listModelWindows(ctx, captured) {
+  const llm = captured ?? serviceOf(ctx, "llm");
+  if (llm === undefined || typeof llm.listProviders !== "function") {
+    return { ok: false, error: { code: "auto-compaction/llm-unavailable", message: "llm service unavailable" } };
+  }
+  let providers;
+  try {
+    providers = await llm.listProviders();
+  } catch (error) {
+    return { ok: false, error: { code: "auto-compaction/llm-failed", message: describe(error) } };
+  }
+  const groups = new Map();
+  const failures = [];
+  await Promise.all((Array.isArray(providers) ? providers : []).map(async (provider) => {
+    const id = typeof provider === "string" ? provider : provider?.id;
+    if (typeof id !== "string" || id.length === 0) return;
+    let models;
+    try {
+      models = await llm.listModels(id);
+    } catch (error) {
+      failures.push({ provider: id, message: describe(error) });
+      return;
+    }
+    await Promise.all((Array.isArray(models) ? models : []).map(async (model) => {
+      if (!model || typeof model.id !== "string" || model.id.length === 0) return;
+      try {
+        const info = await llm.resolveModelInfo(id, model.id);
+        const tokens = Number(info?.context?.contextWindow);
+        if (!Number.isInteger(tokens) || tokens <= 0) return;
+        if (!groups.has(tokens)) groups.set(tokens, { tokens, models: [] });
+        groups.get(tokens).models.push({
+          provider: id,
+          id: model.id,
+          name: typeof model.name === "string" && model.name.length > 0 ? model.name : model.id,
+        });
+      } catch (error) {
+        failures.push({ provider: id, model: model.id, message: describe(error) });
+      }
+    }));
+  }));
+  const windows = Array.from(groups.values()).sort((a, b) => a.tokens - b.tokens);
+  for (const group of windows) {
+    group.models.sort((a, b) => a.name.localeCompare(b.name, "en"));
+    group.modelCount = group.models.length;
+  }
+  return { ok: true, value: { windows, failures } };
 }
 
 export function apply(ctx, config = {}) {
@@ -412,24 +402,21 @@ export function apply(ctx, config = {}) {
    * exactly how one compatibility gap turned into a dead settings page. */
   const transport = createTransportMount({
     channel: CHANNEL,
-    endpoints: ["status", "history", "get", "set", "pref", "fix", "ackHint", "scope", "open"],
+    endpoints: ["status", "history", "get", "set", "pref", "fix", "ackHint", "scope", "open", "windows"],
     dispatch,
     trace,
     logger: ctx.logger,
   });
+  let llmService;
   try {
-    trace("probe get: " + (typeof ctx.get === "function" ? "yes" : "no"));
-    for (const name of ["connection", "webServer", "webServer.service"]) {
-      trace("probe " + name + ": " + (serviceOf(ctx, name) === undefined ? "absent" : "present"));
-    }
     transport.mount(ctx, "immediate");
-    for (const delay of [300, 1200, 4000]) {
-      const timer = setTimeout(() => {
-        if (transport.state.fetch || transport.state.rpc || transport.state.web) return;
-        transport.mount(ctx, "retry+" + delay);
-      }, delay);
-      if (typeof timer.unref === "function") timer.unref();
-    }
+    ctx.inject(["connection"], (scope) => transport.mount(scope, "connection"));
+    ctx.inject(["llm"], (scope) => {
+      const found = serviceOf(scope, "llm");
+      if (found === undefined) return;
+      llmService = found;
+      scope.effect(() => () => { if (llmService === found) llmService = undefined; }, "auto-compaction llm handle");
+    });
   } catch (error) {
     trace("transport mount aborted: " + describe(error));
   }
@@ -444,12 +431,7 @@ export function apply(ctx, config = {}) {
   // user's scope selection: an unselected preset is handled by the engine
   // delegating to the stock one, so installing is enough to take over and
   // uninstalling is enough to hand compaction back.
-  void (async () => {
-    const legacy = await revertLegacyTakeover(ctx);
-    if (legacy.reverted) trace("legacy takeover reverted before mounting");
-    else if (legacy.reason) trace("legacy takeover check skipped: " + legacy.reason);
-    return mountTakeover(ctx);
-  })().then((result) => {
+  void mountTakeover(ctx).then((result) => {
     trace(`takeover mount ${result.ok ? "ok" : "failed"} taken=${result.taken?.join(",") ?? "-"} mounted=${result.mounted?.join(",") ?? "-"} skipped=${result.skipped?.join(",") ?? "-"} ${result.reason ?? ""}`);
   }).catch((error) => {
     trace("takeover mount threw: " + (error instanceof Error ? error.message : String(error)));
@@ -507,6 +489,9 @@ export function apply(ctx, config = {}) {
           value: { sessionId, events: readHistory(sessionId, Number(payload?.limit)) },
         };
       }
+      if (endpoint === "windows") {
+        return await listModelWindows(ctx, llmService);
+      }
       if (endpoint === "get") {
         return { ok: true, value: await settingsView(readSettings() ?? seeded) };
       }
@@ -556,14 +541,20 @@ export function apply(ctx, config = {}) {
           patch.midTaskEnabled = true;
           const tokens = Number(payload?.tokens);
           if (payload?.action === "raise" && Number.isInteger(tokens) && tokens >= MIN_MID_TASK_TRIGGER) {
-            patch.midTaskTriggerTokens = tokens;
+            const windowTokens = Number(payload?.windowTokens);
+            if (Number.isInteger(windowTokens) && windowTokens > 0) {
+              const key = String(windowTokens);
+              const map = { ...(patch.windowTriggers && typeof patch.windowTriggers === "object" ? patch.windowTriggers : {}) };
+              map[key] = { ...(map[key] && typeof map[key] === "object" ? map[key] : {}), midTaskTriggerTokens: tokens };
+              patch.windowTriggers = map;
+            } else {
+              patch.midTaskTriggerTokens = tokens;
+            }
           }
-        } else if (payload?.suppress === true) {
-          patch.suppressFailureHint = true;
         }
         patch.hintClearedAt = Date.now();
         const next = sanitize(patch);
-        trace(endpoint + " " + JSON.stringify({ action: payload?.action, tokens: payload?.tokens, suppress: payload?.suppress }));
+        trace(endpoint + " " + JSON.stringify({ action: payload?.action, tokens: payload?.tokens, windowTokens: payload?.windowTokens }));
         writeSettings(ctx, next);
         return { ok: true, value: await settingsView(next) };
       }
@@ -598,14 +589,5 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  /* Waiters for hosts that publish the services after this apply: whichever
-   * arrives first mounts the transport and the later one is a no-op. The
-   * synchronous mount above already covers hosts where they are readable now. */
-  try {
-    ctx.inject(["connection"], (scope) => transport.mount(scope, "connection"));
-    ctx.inject(["webServer"], (scope) => transport.mount(scope, "webServer"));
-  } catch (error) {
-    trace("transport waiter failed: " + describe(error));
-  }
   trace("apply end");
 }

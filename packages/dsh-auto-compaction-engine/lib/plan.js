@@ -47,6 +47,42 @@ export function resolveThreshold({ contextWindow, reservedCompletionTokens = 0, 
   };
 }
 
+/**
+ * Resolve the trigger settings that apply to one model window.
+ *
+ * `settings.json` keeps the default pair (`thresholdRatio` as a fraction in
+ * (0, 1], `midTaskTriggerTokens` as remaining tokens) plus optional per-window
+ * overrides under `windowTriggers[String(contextWindow)]`. A window without an
+ * override inherits the defaults; an override may set either field or both, so
+ * a missing field still inherits while the other is pinned to this window.
+ *
+ * @param {object|undefined} settings  parsed settings.json
+ * @param {number|undefined} contextWindow  live model context window in tokens
+ * @returns {{thresholdRatio?: number, midTaskTriggerTokens?: number}}
+ */
+export function triggerSettingsForWindow(settings, contextWindow) {
+  const key = Number.isFinite(contextWindow) && contextWindow > 0 ? String(Math.floor(contextWindow)) : ''
+  const map = settings && settings.windowTriggers && typeof settings.windowTriggers === 'object' && !Array.isArray(settings.windowTriggers)
+    ? settings.windowTriggers
+    : undefined
+  const entry = key.length > 0 && map !== undefined ? map[key] : undefined
+  const override = entry && typeof entry === 'object' ? entry : undefined
+  const globalRatio = typeof settings?.thresholdRatio === 'number' && settings.thresholdRatio > 0 && settings.thresholdRatio <= 1
+    ? settings.thresholdRatio
+    : undefined
+  const overRatio = Number(override?.thresholdRatio)
+  const thresholdRatio = Number.isFinite(overRatio) && overRatio > 0 && overRatio <= 1 ? overRatio : globalRatio
+  const globalMid = Number(settings?.midTaskTriggerTokens)
+  const overMid = Number(override?.midTaskTriggerTokens)
+  const midTaskTriggerTokens = override?.midTaskTriggerTokens !== undefined && Number.isFinite(overMid) && overMid > 0
+    ? Math.floor(overMid)
+    : (Number.isFinite(globalMid) && globalMid > 0 ? Math.floor(globalMid) : undefined)
+  return {
+    ...(thresholdRatio === undefined ? {} : { thresholdRatio }),
+    ...(midTaskTriggerTokens === undefined ? {} : { midTaskTriggerTokens }),
+  }
+}
+
 /** Whether the measured session is at or above the handoff threshold. */
 export function decideTrigger(input) {
   const spec = resolveThreshold(input);

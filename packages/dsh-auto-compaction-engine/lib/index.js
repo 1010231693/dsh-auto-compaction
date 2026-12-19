@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { BlockAssembler, LlmError, contentHasImage } from "@deepseek-ai/dsh-llm";
 import BasicCompactionEngine from "@deepseek-ai/dsh-compaction-basic";
 import { toolPairingBalancedBefore } from "@deepseek-ai/dsh-compaction";
-import { decideTrigger, shouldAttempt } from "./plan.js";
+import { decideTrigger, shouldAttempt, triggerSettingsForWindow } from "./plan.js";
 import { appendHistory, countWords } from "./history.js";
 import { writeStatus } from "./status.js";
 import {
@@ -256,7 +256,7 @@ function errorCodeOf(error) {
  * larger than the retained tail plus the trigger.
  */
 function midTaskTriggerTokens(live, contextWindow) {
-  const raw = Number(live?.midTaskTriggerTokens);
+  const raw = triggerSettingsForWindow(live, contextWindow).midTaskTriggerTokens;
   const configured = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : DEFAULT_MID_TASK_TRIGGER;
   const ceiling = Math.max(MIN_MID_TASK_TRIGGER, Math.floor(contextWindow / 2));
   return Math.max(MIN_MID_TASK_TRIGGER, Math.min(configured, ceiling));
@@ -582,9 +582,10 @@ export default class HandoffCompaction extends BasicCompactionEngine {
         : info.context?.contextWindow;
 
       const live = readSettings();
-      const liveRatio = typeof live?.thresholdRatio === "number" && live.thresholdRatio > 0 && live.thresholdRatio <= 1
-        ? live.thresholdRatio
-        : undefined;
+      // Per-window override first (windowTriggers[contextWindow]); a window
+      // without one inherits the default thresholdRatio, as does a missing
+      // thresholdRatio inside a partial override.
+      const liveRatio = triggerSettingsForWindow(live, contextWindow).thresholdRatio;
 
       const decision = decideTrigger({
         totalTokens: measurement.totalTokens,
@@ -884,9 +885,8 @@ export default class HandoffCompaction extends BasicCompactionEngine {
             ? this.handoff.contextWindowOverride
             : info.context?.contextWindow;
           const live = readSettings();
-          const ratio = typeof live?.thresholdRatio === "number" && live.thresholdRatio > 0 && live.thresholdRatio <= 1
-            ? live.thresholdRatio
-            : (this.config.thresholdRatio ?? 0.9);
+          const ratio = triggerSettingsForWindow(live, contextWindow).thresholdRatio
+            ?? (this.config.thresholdRatio ?? 0.9);
           const decision = decideTrigger({
             totalTokens,
             contextWindow,

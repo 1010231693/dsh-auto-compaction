@@ -32,6 +32,28 @@ window.__ModuleLoader__.load({
      * and every new string shows up in English mode as Chinese instead of as a
      * bare key, which is the loud failure we want. */
     var EN = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "Budget {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": " (capped)",
+      "余 {tokens}": "{tokens} left",
+      "已接管": "Active",
+      "● {n} 项未保存": "● {n} unsaved",
+      "已保存": "Saved",
+      "接管": "Takeover",
+      "默认（1M）": "Default (1M)",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "Default (1M) tier: every window length without its own setting inherits this (initially computed for 1M)",
+      "默认档 · 未单独设置的窗口自动继承": "Default tier · windows without their own setting inherit automatically",
+      "已单独设置": "Custom for this window",
+      "恢复继承默认（1M）": "Inherit Default (1M) again",
+      "继承默认（1M）": "Inherits Default (1M)",
+      "触发": "Trigger",
+      "任务中途": "Mid-task",
+      "触发点 {tokens}": "Trigger {tokens}",
+      "保留尾 ≈ {tokens}": "Kept tail ≈ {tokens}",
+      "中途线 {tokens}": "Mid-task line {tokens}",
+      "显示": "Display",
+      "遇到问题或有建议？": "Found a problem or have a suggestion?",
+      "意见反馈": "Feedback",
+      "意见反馈：在 GitHub 新建 issue": "Feedback: open a new GitHub issue",
       /* 设置页 */
       "会话压缩": "Session Compaction",
       "压缩": "Compaction",
@@ -150,6 +172,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "No compactions yet",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "After a trigger point or a manual /compact, this lists every compaction with its time, duration and summary.",
       "压缩事件": "Compaction events",
+      "对话": "Chat",
+      "轨迹": "Trace",
       "自动": "Auto",
       "自动（空闲时）": "Automatic (idle)",
       "自动（任务中途）": "Automatic (mid-task)",
@@ -241,6 +265,28 @@ window.__ModuleLoader__.load({
 
     /* ja dictionary - same Chinese-source keys as EN. */
     var JA = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "予算 {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": "（上限で頭打ち）",
+      "余 {tokens}": "残り {tokens}",
+      "已接管": "引継ぎ中",
+      "● {n} 项未保存": "● {n} 件が未保存",
+      "已保存": "保存済み",
+      "接管": "引き継ぎ",
+      "默认（1M）": "デフォルト（1M）",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "デフォルト（1M）枠：個別設定のないウィンドウ長はすべてここを継承します（初期値は 1M 基準）",
+      "默认档 · 未单独设置的窗口自动继承": "デフォルト枠 · 個別設定のないウィンドウは自動的に継承",
+      "已单独设置": "このウィンドウ専用",
+      "恢复继承默认（1M）": "デフォルト（1M）の継承に戻す",
+      "继承默认（1M）": "デフォルト（1M）を継承",
+      "触发": "トリガー",
+      "任务中途": "タスク途中",
+      "触发点 {tokens}": "トリガー {tokens}",
+      "保留尾 ≈ {tokens}": "保持末尾 ≈ {tokens}",
+      "中途线 {tokens}": "タスク途中ライン {tokens}",
+      "显示": "表示",
+      "遇到问题或有建议？": "問題や提案がありますか？",
+      "意见反馈": "フィードバック",
+      "意见反馈：在 GitHub 新建 issue": "フィードバック：GitHub で新しい issue を作成",
       "会话压缩": "セッション圧縮",
       "压缩": "圧縮",
       "启用插件": "プラグインを有効化",
@@ -354,6 +400,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "圧縮履歴はまだありません",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "トリガーに達するか /compact を手動実行すると、ここに各圧縮の時刻・所要時間・要約が表示されます。",
       "压缩事件": "圧縮イベント",
+      "对话": "チャット",
+      "轨迹": "トレース",
       "自动": "自動",
       "自动（空闲时）": "自動（アイドル時）",
       "自动（任务中途）": "自動（タスク途中）",
@@ -441,6 +489,28 @@ window.__ModuleLoader__.load({
 
     /* es dictionary - same Chinese-source keys as EN. */
     var ES = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "Presupuesto {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": " (limitado)",
+      "余 {tokens}": "Quedan {tokens}",
+      "已接管": "Activo",
+      "● {n} 项未保存": "● {n} sin guardar",
+      "已保存": "Guardado",
+      "接管": "Control",
+      "默认（1M）": "Predeterminado (1M)",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "Nivel Predeterminado (1M): toda longitud de ventana sin ajuste propio hereda este (inicialmente calculado para 1M)",
+      "默认档 · 未单独设置的窗口自动继承": "Nivel predeterminado · las ventanas sin ajuste propio heredan automáticamente",
+      "已单独设置": "Ajuste propio para esta ventana",
+      "恢复继承默认（1M）": "Volver a heredar Predeterminado (1M)",
+      "继承默认（1M）": "Hereda Predeterminado (1M)",
+      "触发": "Disparo",
+      "任务中途": "Durante la tarea",
+      "触发点 {tokens}": "Disparo {tokens}",
+      "保留尾 ≈ {tokens}": "Cola conservada ≈ {tokens}",
+      "中途线 {tokens}": "Línea de mitad {tokens}",
+      "显示": "Visualización",
+      "遇到问题或有建议？": "¿Problema o sugerencia?",
+      "意见反馈": "Comentarios",
+      "意见反馈：在 GitHub 新建 issue": "Comentarios: abrir una nueva issue en GitHub",
       "会话压缩": "Compresión de sesión",
       "压缩": "Compresión",
       "启用插件": "Habilitar plugin",
@@ -554,6 +624,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "Aún no hay compresiones",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "Tras alcanzar el umbral o usar /compact manualmente, aquí aparecen la hora, duración y resumen de cada compresión.",
       "压缩事件": "Eventos de compresión",
+      "对话": "Chat",
+      "轨迹": "Trazas",
       "自动": "Automática",
       "自动（空闲时）": "Automática (inactivo)",
       "自动（任务中途）": "Automática (durante la tarea)",
@@ -641,6 +713,28 @@ window.__ModuleLoader__.load({
 
     /* fr dictionary - same Chinese-source keys as EN. */
     var FR = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "Budget {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": " (plafonné)",
+      "余 {tokens}": "Reste {tokens}",
+      "已接管": "Actif",
+      "● {n} 项未保存": "● {n} non enregistré(s)",
+      "已保存": "Enregistré",
+      "接管": "Prise en charge",
+      "默认（1M）": "Par défaut (1M)",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "Niveau Par défaut (1M) : toute taille de fenêtre sans réglage propre hérite de celui-ci (calculé initialement pour 1M)",
+      "默认档 · 未单独设置的窗口自动继承": "Niveau par défaut · les fenêtres sans réglage propre héritent automatiquement",
+      "已单独设置": "Réglage propre à cette fenêtre",
+      "恢复继承默认（1M）": "Réhériter de Par défaut (1M)",
+      "继承默认（1M）": "Hérite de Par défaut (1M)",
+      "触发": "Déclenchement",
+      "任务中途": "En cours de tâche",
+      "触发点 {tokens}": "Déclencheur {tokens}",
+      "保留尾 ≈ {tokens}": "Queue conservée ≈ {tokens}",
+      "中途线 {tokens}": "Ligne en cours {tokens}",
+      "显示": "Affichage",
+      "遇到问题或有建议？": "Un problème ou une suggestion ?",
+      "意见反馈": "Retour",
+      "意见反馈：在 GitHub 新建 issue": "Retour : ouvrir une nouvelle issue GitHub",
       "会话压缩": "Compression de session",
       "压缩": "Compression",
       "启用插件": "Activer le plugin",
@@ -754,6 +848,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "Aucune compression pour l'instant",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "Après un seuil atteint ou un /compact manuel, cette liste affiche l'heure, la durée et le résumé de chaque compression.",
       "压缩事件": "Événements de compression",
+      "对话": "Chat",
+      "轨迹": "Traces",
       "自动": "Automatique",
       "自动（空闲时）": "Automatique (inactif)",
       "自动（任务中途）": "Automatique (en cours de tâche)",
@@ -841,6 +937,28 @@ window.__ModuleLoader__.load({
 
     /* de dictionary - same Chinese-source keys as EN. */
     var DE = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "Budget {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": " (gedeckelt)",
+      "余 {tokens}": "Noch {tokens}",
+      "已接管": "Aktiv",
+      "● {n} 项未保存": "● {n} ungespeichert",
+      "已保存": "Gespeichert",
+      "接管": "Übernahme",
+      "默认（1M）": "Standard (1M)",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "Standardstufe (1M): Jede Fensterlänge ohne eigene Einstellung erbt diese (anfangs für 1M berechnet)",
+      "默认档 · 未单独设置的窗口自动继承": "Standardstufe · Fenster ohne eigene Einstellung erben automatisch",
+      "已单独设置": "Eigene Einstellung für dieses Fenster",
+      "恢复继承默认（1M）": "Wieder Standard (1M) erben",
+      "继承默认（1M）": "Erbt Standard (1M)",
+      "触发": "Auslöser",
+      "任务中途": "Während der Aufgabe",
+      "触发点 {tokens}": "Auslöser {tokens}",
+      "保留尾 ≈ {tokens}": "Behaltenes Ende ≈ {tokens}",
+      "中途线 {tokens}": "Zwischenlinie {tokens}",
+      "显示": "Anzeige",
+      "遇到问题或有建议？": "Problem oder Vorschlag?",
+      "意见反馈": "Feedback",
+      "意见反馈：在 GitHub 新建 issue": "Feedback: neues GitHub-Issue öffnen",
       "会话压缩": "Sitzungs-Komprimierung",
       "压缩": "Komprimierung",
       "启用插件": "Plugin aktivieren",
@@ -954,6 +1072,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "Noch keine Komprimierungen",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "Nach Erreichen des Auslösers oder manuellem /compact erscheinen hier Zeit, Dauer und Zusammenfassung jeder Komprimierung.",
       "压缩事件": "Komprimierungsereignisse",
+      "对话": "Chat",
+      "轨迹": "Spuren",
       "自动": "Automatisch",
       "自动（空闲时）": "Automatisch (untätig)",
       "自动（任务中途）": "Automatisch (während der Aufgabe)",
@@ -1041,6 +1161,28 @@ window.__ModuleLoader__.load({
 
     /* ru dictionary - same Chinese-source keys as EN. */
     var RU = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "Бюджет {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": " (достигнут потолок)",
+      "余 {tokens}": "Осталось {tokens}",
+      "已接管": "Активен",
+      "● {n} 项未保存": "● {n} не сохранено",
+      "已保存": "Сохранено",
+      "接管": "Перехват",
+      "默认（1M）": "По умолчанию (1M)",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "Уровень «По умолчанию (1M)»: все размеры окна без собственной настройки наследуют его (изначально рассчитан на 1M)",
+      "默认档 · 未单独设置的窗口自动继承": "Уровень по умолчанию · окна без собственной настройки наследуют автоматически",
+      "已单独设置": "Своя настройка для этого окна",
+      "恢复继承默认（1M）": "Снова наследовать «По умолчанию (1M)»",
+      "继承默认（1M）": "Наследует «По умолчанию (1M)»",
+      "触发": "Триггер",
+      "任务中途": "В ходе задачи",
+      "触发点 {tokens}": "Триггер {tokens}",
+      "保留尾 ≈ {tokens}": "Сохранённый хвост ≈ {tokens}",
+      "中途线 {tokens}": "Линия середины {tokens}",
+      "显示": "Отображение",
+      "遇到问题或有建议？": "Нашли проблему или есть предложение?",
+      "意见反馈": "Отзыв",
+      "意见反馈：在 GitHub 新建 issue": "Отзыв: создать новое issue на GitHub",
       "会话压缩": "Сжатие сессии",
       "压缩": "Сжатие",
       "启用插件": "Включить плагин",
@@ -1154,6 +1296,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "Сжатий пока нет",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "После достижения точки срабатывания или ручного /compact здесь появятся время, длительность и сводка каждого сжатия.",
       "压缩事件": "События сжатия",
+      "对话": "Чат",
+      "轨迹": "Трассы",
       "自动": "Автоматически",
       "自动（空闲时）": "Автоматически (простой)",
       "自动（任务中途）": "Автоматически (во время задачи)",
@@ -1241,6 +1385,28 @@ window.__ModuleLoader__.load({
 
     /* pt dictionary - same Chinese-source keys as EN. */
     var PT = {
+      "预算 {budget} · {ratio}% ≈ {tokens} tokens": "Orçamento {budget} · {ratio}% ≈ {tokens} tokens",
+      "（已封顶）": " (limitado)",
+      "余 {tokens}": "Restam {tokens}",
+      "已接管": "Ativo",
+      "● {n} 项未保存": "● {n} não salvo(s)",
+      "已保存": "Salvo",
+      "接管": "Controle",
+      "默认（1M）": "Padrão (1M)",
+      "默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）": "Nível Padrão (1M): todo tamanho de janela sem ajuste próprio herda este (calculado inicialmente para 1M)",
+      "默认档 · 未单独设置的窗口自动继承": "Nível padrão · janelas sem ajuste próprio herdam automaticamente",
+      "已单独设置": "Ajuste próprio para esta janela",
+      "恢复继承默认（1M）": "Voltar a herdar Padrão (1M)",
+      "继承默认（1M）": "Herda Padrão (1M)",
+      "触发": "Disparo",
+      "任务中途": "Durante a tarefa",
+      "触发点 {tokens}": "Disparo {tokens}",
+      "保留尾 ≈ {tokens}": "Cauda mantida ≈ {tokens}",
+      "中途线 {tokens}": "Linha intermediária {tokens}",
+      "显示": "Exibição",
+      "遇到问题或有建议？": "Problema ou sugestão?",
+      "意见反馈": "Feedback",
+      "意见反馈：在 GitHub 新建 issue": "Feedback: abrir uma nova issue no GitHub",
       "会话压缩": "Compactação de sessão",
       "压缩": "Compactação",
       "启用插件": "Ativar plugin",
@@ -1354,6 +1520,8 @@ window.__ModuleLoader__.load({
       "还没有压缩记录": "Ainda não há compactações",
       "达到触发点或手动 /compact 后，这里会列出每次压缩的时间、用时与摘要。": "Após atingir o ponto de disparo ou /compact manual, aqui aparecem hora, duração e resumo de cada compactação.",
       "压缩事件": "Eventos de compactação",
+      "对话": "Chat",
+      "轨迹": "Rastros",
       "自动": "Automática",
       "自动（空闲时）": "Automática (ocioso)",
       "自动（任务中途）": "Automática (durante a tarefa)",
@@ -1718,20 +1886,10 @@ window.__ModuleLoader__.load({
     }
     function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
 
-    /* Adaptive transport.
-     * Old DSH: `connection.rpc.call(channel, endpoint, payload, signal)`.
-     * Newer DSH: the rpc bridge treats the channel name as a URL path and fails,
-     * so the route to reach is `POST /api/dsh-auto-compaction/<endpoint>`.
-     *
-     * The URL scheme of that route is not stable across host generations: the
-     * settings page may live on `http://127.0.0.1:<port>` (plain relative URL
-     * works), on the `dsh-app://` custom scheme (relative URL lands on the
-     * static-asset protocol and 404s), or behind a base href. So instead of one
-     * hardcoded string we try every shape in turn and remember the one that
-     * answers. Once a shape works it is tried first for the rest of the
-     * session; a shape that 404s is simply skipped next time, which is what
-     * keeps a host upgrade from pinning the card to a permanent error. */
-    var rpcBroken = false;
+    /* Settings routes live in DSH's shared connection Fetch registry and are
+     * reached at POST api/dsh-auto-compaction/<endpoint>. The page normally
+     * sits on the same origin, so a relative URL works; the other candidates
+     * cover a base href or a host that only answers the absolute path. */
     var fetchRank = -1;
     var lastTransportError = null;
 
@@ -1798,27 +1956,7 @@ window.__ModuleLoader__.load({
           signal = AbortSignal.timeout(typeof timeoutMs === "number" ? timeoutMs : 8000);
         }
       } catch (e) { signal = undefined; }
-      var body = payload || {};
-      var canRpc = !rpcBroken && connection && connection.rpc && typeof connection.rpc.call === "function";
-      if (!canRpc) return callOverFetch(endpoint, body, signal);
-      // Call rpc synchronously so callers that inspect side effects immediately
-      // still observe it; only the failure path is deferred through Promise.
-      var rpcResult;
-      try {
-        rpcResult = Promise.resolve(connection.rpc.call(CHANNEL, endpoint, body, signal));
-      } catch (rpcError) {
-        rpcBroken = true;
-        return callOverFetch(endpoint, body, signal);
-      }
-      return rpcResult.then(unwrap).catch(function (rpcError) {
-        // A dead/bridged rpc channel on a newer DSH fails once; after that go
-        // straight to fetch for the rest of the session.
-        rpcBroken = true;
-        if (typeof console !== "undefined" && console.warn) {
-          console.warn("[handoff-ui] rpc unavailable, switching to fetch transport", rpcError && rpcError.message);
-        }
-        return callOverFetch(endpoint, body, signal);
-      });
+      return callOverFetch(endpoint, payload || {}, signal);
     }
 
     /* ---------- compaction status dock ---------- */
@@ -1856,15 +1994,6 @@ window.__ModuleLoader__.load({
           ".dsh-handoff-mini-orbit{position:relative;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--dsh-border,#303338)}",
           ".dsh-handoff-mini-orbit::before{content:\"\";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--dsw-alias-state-business-primary,#4c8dff);animation:dshHandoffSpin 1.15s linear infinite}",
           ".dsh-handoff-mini-orbit::after{content:\"\";position:absolute;inset:7px;border-radius:50%;border:1.5px solid transparent;border-bottom-color:var(--dsw-alias-state-business-primary,#4c8dff);animation:dshHandoffSpin 1.8s linear infinite reverse}",
-          ".dsh-handoff-opt{width:12px;height:12px;display:inline-block;position:relative;flex:0 0 auto}",
-          ".dsh-handoff-opt-strip::before{content:\"\";position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;border:1px solid currentColor}",
-          ".dsh-handoff-opt-strip::after{content:\"\";position:absolute;left:2px;right:2px;top:6px;height:1px;background:currentColor;opacity:.7}",
-          ".dsh-handoff-opt-ring{border:1.5px solid currentColor;border-radius:50%}",
-          ".dsh-handoff-opt-ring::after{content:\"\";position:absolute;inset:3px;border-radius:50%;border:1px solid currentColor;opacity:.5}",
-          ".dsh-handoff-opt-orbit{border:1px solid currentColor;border-radius:50%}",
-          ".dsh-handoff-opt-orbit::after{content:\"\";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:currentColor}",
-          ".dsh-handoff-opt-top::before{content:\"\";position:absolute;left:0;right:0;top:1px;height:2px;background:currentColor;border-radius:1px}",
-          ".dsh-handoff-opt-top::after{content:\"\";position:absolute;left:2px;right:2px;bottom:1px;height:5px;border:1px solid currentColor;border-radius:2px;opacity:.6}",
           "@media (prefers-reduced-motion:reduce){.dsh-handoff-pulse,.dsh-handoff-orbit::before,.dsh-handoff-orbit::after,.dsh-handoff-orbit-core,.dsh-handoff-mini-orbit::before,.dsh-handoff-mini-orbit::after{animation:none}.dsh-handoff-fill::after{animation:none}}",
           ".dac-section{--dac-accent:#2f6fed;--dac-accent-soft:rgba(47,111,237,.10);--dac-accent-line:rgba(47,111,237,.45)}",
           "body[data-ds-dark-theme] .dac-section{--dac-accent:#4c8dff;--dac-accent-soft:rgba(76,141,255,.14);--dac-accent-line:rgba(76,141,255,.55)}",
@@ -2296,9 +2425,9 @@ window.__ModuleLoader__.load({
      *
      * The engine writes `failureHint` into the status sidecar with the live
      * numbers (used / window / remaining / needed / suggestion). Two cases:
-     * the switch is off and the idle compaction ran too late, or it is on but
-     * the trigger was still too small. Both offer the one-click repair, and the
-     * checkbox maps to the 压缩失败提示 switch in the settings page.
+     * mid-task compaction is off and the idle pass ran too late, or it is on
+     * but the trigger was still too small. This dialog is always on; it offers
+     * the one-click repair (per window when the hint carries a window).
      */
     function FailureHint(props) {
       useLocaleRevision();
@@ -2311,8 +2440,6 @@ window.__ModuleLoader__.load({
       var prefs = prefsState[0], setPrefs = prefsState[1];
       var closedState = React.useState(0);
       var closedAt = closedState[0], setClosedAt = closedState[1];
-      var noAskState = React.useState(false);
-      var noAsk = noAskState[0], setNoAsk = noAskState[1];
       var busyState = React.useState(false);
       var busy = busyState[0], setBusy = busyState[1];
 
@@ -2340,7 +2467,6 @@ window.__ModuleLoader__.load({
       }, [connection, hint === null ? 0 : Number(hint.at || 0)]);
 
       if (hint === null || hint === undefined || prefs === null) return null;
-      if (prefs.suppressFailureHint === true) return null;
       if (Number(hint.at || 0) <= Number(prefs.hintClearedAt || 0)) return null;
       if (closedAt !== 0 && closedAt === hint.at) return null;
 
@@ -2365,14 +2491,14 @@ window.__ModuleLoader__.load({
         if (busy) return;
         setBusy(true);
         call(connection, "fix", raising
-          ? { action: "raise", tokens: suggest }
+          ? { action: "raise", tokens: suggest, windowTokens: windowTokens }
           : { action: "enable", tokens: MID_TASK_MIN_TRIGGER }, 6000)
           .then(finish)
           .catch(function () { setBusy(false); });
       }
       function close() {
         setClosedAt(hint.at);
-        call(connection, "ackHint", { suppress: noAsk === true }, 5000)
+        call(connection, "ackHint", {}, 5000)
           .then(function (value) { if (value && typeof value === "object") setPrefs(value); })
           .catch(function () { /* closed locally regardless */ });
       }
@@ -2463,23 +2589,6 @@ window.__ModuleLoader__.load({
                 raising
                   ? h("span", null, t("把触发余量提高到 {tokens}，下次会在余量还够的时候先压缩，再继续当前任务。", { tokens: fmt(suggest) }))
                   : h("span", null, t("开启「任务中途压缩」后，会在每一步开始前检查余量，余量不足就先压缩再继续，不会拖到最后一轮回答结束。"))
-              )
-            ),
-
-            h("label", {
-              style: {
-                display: "flex", alignItems: "flex-start", gap: 9, marginTop: 12, padding: "9px 11px",
-                border: "1px solid " + STATUS_BORDER, borderRadius: 9, background: "rgba(127,133,140,.08)", cursor: "pointer",
-              },
-            },
-              h("input", {
-                type: "checkbox", checked: noAsk,
-                onChange: function () { setNoAsk(!noAsk); },
-                style: { width: 14, height: 14, margin: "2px 0 0", flex: "0 0 auto", accentColor: STATUS_ACCENT },
-              }),
-              h("span", { style: { fontSize: 11.5, color: STATUS_MUTED, lineHeight: 1.55 } },
-                t("不再提示这类失败"),
-                h("span", { style: { display: "block", fontSize: 10.5, color: STATUS_FAINT, marginTop: 1 } }, t("可在「设置 → 会话压缩 → 压缩失败提示」重新开启"))
               )
             ),
 
@@ -2621,10 +2730,11 @@ window.__ModuleLoader__.load({
       // Stacked (chain above, copy below): the host's style pipeline only
       // honours a subset of flex spacing, so side-by-side always ended up
       // glued together. Vertical spacing via padding survives that.
+      var compact = props.compact === true;
       return h("div", {
         style: {
-          marginTop: 8, border: "1px solid " + C.line, borderRadius: 10,
-          background: C.canvas, padding: 12,
+          marginTop: compact ? 2 : 8, border: "1px solid " + C.line, borderRadius: 10,
+          background: C.canvas, padding: compact ? 10 : 12,
           "--dsh-tl-accent": palette.accent, "--dsh-tl-bead": palette.bead, "--dsh-tl-time": palette.time,
         },
       },
@@ -2634,9 +2744,243 @@ window.__ModuleLoader__.load({
             chainWidth: 224, demoHover: true,
           })
         ),
-        h("div", { style: { paddingTop: 10, paddingLeft: 2 } },
+        compact ? null : h("div", { style: { paddingTop: 10, paddingLeft: 2 } },
           h("div", { style: { fontSize: 12.5, fontWeight: 600, color: C.text } }, t(option.label) + (option.id === "ember" ? t(" · 推荐") : "")),
           h("div", { style: { fontSize: 11.5, color: C.muted, marginTop: 3, lineHeight: 1.7 } }, t(option.desc))
+        )
+      );
+    }
+
+    var TIMELINE_FLOW_STYLE_ID = "dsh-auto-compaction-timeline-flow-style";
+    function ensureTimelineFlowStyles() {
+      try {
+        if (typeof document === "undefined" || document.getElementById(TIMELINE_FLOW_STYLE_ID) !== null) return;
+        var style = document.createElement("style");
+        style.id = TIMELINE_FLOW_STYLE_ID;
+        style.textContent = [
+          ".dsh-tlf{position:relative;display:flex;flex-direction:column;gap:2px;box-sizing:border-box;",
+          "font-family:var(--dsh-font-sans,system-ui,'Segoe UI','Microsoft YaHei',sans-serif)}",
+          ".dsh-tlf *,.dsh-tlf *::before,.dsh-tlf *::after{box-sizing:border-box}",
+          ".dsh-tlf-ev{position:relative;display:flex;align-items:center;width:100%;min-height:28px;margin:0;",
+          "padding:4px 6px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;",
+          "cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .12s}",
+          ".dsh-tlf-ev:hover{background:rgba(241,75,11,.07)}",
+          ".dsh-tlf-ev.on{background:rgba(241,75,11,.12)}",
+          ".dsh-tlf-tm{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;font-variant-numeric:tabular-nums;",
+          "white-space:nowrap;color:var(--dsw-alias-label-primary,#d3d9df)}",
+          ".dsh-tlf-meta{font-family:ui-monospace,Consolas,monospace;font-size:10px;font-variant-numeric:tabular-nums;",
+          "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dsw-alias-label-secondary,#88939c)}",
+          ".dsh-tlf-meta b{font-weight:500;color:var(--dsw-alias-label-primary,#c9d0d8)}",
+          ".dsh-tlf-dot{display:block;flex:0 0 auto;border-radius:50%;background:var(--tlf-bead,#a84515);",
+          "transition:background .12s,box-shadow .12s}",
+          ".dsh-tlf--compact{gap:1px}",
+          ".dsh-tlf--compact .dsh-tlf-ev{min-height:20px;height:20px;padding:1px 5px;border-radius:6px}",
+          ".dsh-tlf--compact .dsh-tlf-tm,.dsh-tlf--compact .dsh-tlf-meta,.dsh-tlf--compact .dsh-tlf-metrics{font-size:9px}",
+          /* ember: bead axis + right-aligned time + metrics */
+          ".dsh-tlf--ember::before{content:\"\";position:absolute;left:14.5px;top:7px;bottom:7px;width:1px;opacity:.45;",
+          "background:linear-gradient(180deg,transparent,var(--tlf-accent,#f14b0b) 10%,var(--tlf-accent,#f14b0b) 90%,transparent)}",
+          ".dsh-tlf--ember .dsh-tlf-ev{display:grid;grid-template-columns:18px 62px minmax(0,1fr);gap:6px}",
+          ".dsh-tlf--ember .dsh-tlf-tm{text-align:right}",
+          ".dsh-tlf--ember .dsh-tlf-axis{display:grid;place-items:center;width:18px}",
+          ".dsh-tlf--ember .dsh-tlf-ev.on .dsh-tlf-dot{background:var(--tlf-accent,#f14b0b);",
+          "box-shadow:0 0 0 3px rgba(241,75,11,.2),0 0 12px rgba(241,75,11,.55)}",
+          ".dsh-tlf--ember .dsh-tlf-ev.on .dsh-tlf-meta b{color:var(--dsw-alias-label-primary,#eaf1f6)}",
+          ".dsh-tlf--compact.dsh-tlf--ember::before{left:11.5px;top:5px;bottom:5px}",
+          ".dsh-tlf--compact.dsh-tlf--ember .dsh-tlf-ev{grid-template-columns:14px 48px minmax(0,1fr);gap:5px}",
+          ".dsh-tlf--compact.dsh-tlf--ember .dsh-tlf-axis{width:14px}",
+          /* capsule: one rounded capsule per row, selected one solid orange */
+          ".dsh-tlf--capsule::before{content:\"\";position:absolute;left:10px;top:10px;bottom:10px;width:1px;",
+          "background:color-mix(in srgb,var(--tlf-accent,#f14b0b) 38%,transparent)}",
+          ".dsh-tlf--capsule .dsh-tlf-ev{display:block;height:24px;min-height:24px;padding:0;border-radius:8px;background:none}",
+          ".dsh-tlf--capsule .dsh-tlf-ev:hover,.dsh-tlf--capsule .dsh-tlf-ev.on{background:none}",
+          ".dsh-tlf--capsule .dsh-tlf-dot{position:absolute;left:7px;top:50%;width:6px;height:6px;",
+          "transform:translateY(-50%);z-index:2}",
+          ".dsh-tlf--capsule .dsh-tlf-cap{display:flex;align-items:center;gap:7px;margin-left:20px;",
+          "width:calc(100% - 20px);height:100%;padding:0 9px;border-radius:8px;",
+          "border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.06));",
+          "background:color-mix(in srgb,var(--dsw-alias-label-secondary,#cfd3d6) 9%,transparent);",
+          "transition:background .12s,border-color .12s}",
+          ".dsh-tlf--capsule .dsh-tlf-metrics{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:9.5px;",
+          "font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;",
+          "color:var(--dsw-alias-label-secondary,#88939c)}",
+          ".dsh-tlf--capsule .dsh-tlf-ev:not(.on):hover .dsh-tlf-cap{border-color:rgba(241,75,11,.45)}",
+          ".dsh-tlf--capsule .dsh-tlf-ev.on .dsh-tlf-cap{background:linear-gradient(135deg,#f14b0b,#b83705);",
+          "border-color:transparent;box-shadow:0 2px 12px rgba(241,75,11,.38)}",
+          ".dsh-tlf--capsule .dsh-tlf-ev.on .dsh-tlf-tm{color:#fff;font-weight:600}",
+          ".dsh-tlf--capsule .dsh-tlf-ev.on .dsh-tlf-metrics{color:#ffe2d6}",
+          ".dsh-tlf--capsule .dsh-tlf-ev.on .dsh-tlf-dot{background:var(--tlf-accent,#f14b0b);",
+          "box-shadow:0 0 0 2px rgba(241,75,11,.32),0 0 10px rgba(241,75,11,.7)}",
+          ".dsh-tlf--compact.dsh-tlf--capsule .dsh-tlf-ev{height:20px;min-height:20px}",
+          /* ring: context occupancy ring + time + metrics */
+          ".dsh-tlf--ring .dsh-tlf-ev{display:grid;grid-template-columns:20px 58px minmax(0,1fr);gap:6px}",
+          ".dsh-tlf--ring .dsh-tlf-ringwrap{display:grid;place-items:center;width:20px}",
+          ".dsh-tlf--ring .dsh-tlf-ev.on .dsh-tlf-tm{color:var(--tlf-time,#f2c8b8);font-weight:600}",
+          ".dsh-tlf--ring .dsh-tlf-ev.on .dsh-tl-ringmini{filter:drop-shadow(0 0 5px rgba(241,75,11,.55))}",
+          ".dsh-tlf--compact.dsh-tlf--ring .dsh-tlf-ev{grid-template-columns:14px 48px minmax(0,1fr);gap:5px}",
+          ".dsh-tlf--compact.dsh-tlf--ring .dsh-tlf-ringwrap{width:14px}",
+          /* quiet: a tick and the time; details surface on hover */
+          ".dsh-tlf--quiet .dsh-tlf-ev{display:flex;align-items:center;gap:8px;min-height:26px}",
+          ".dsh-tlf--quiet .dsh-tlf-ev.on{background:none}",
+          ".dsh-tlf--quiet .dsh-tlf-tick{display:block;flex:0 0 auto;width:9px;height:2px;border-radius:1px;",
+          "background:color-mix(in srgb,var(--tlf-accent,#f14b0b) 62%,var(--dsw-alias-label-tertiary,#7f858c) 38%);",
+          "transition:width .12s,height .12s,background .12s}",
+          ".dsh-tlf--quiet .dsh-tlf-ev:hover .dsh-tlf-tick{width:13px;background:var(--tlf-accent,#f14b0b)}",
+          ".dsh-tlf--quiet .dsh-tlf-ev.on .dsh-tlf-tick{width:17px;height:3px;background:var(--tlf-accent,#f14b0b);",
+          "box-shadow:0 0 10px rgba(241,75,11,.7)}",
+          ".dsh-tlf--quiet .dsh-tlf-ev.on .dsh-tlf-tm{color:var(--tlf-time,#f2c8b8);font-weight:600}",
+          ".dsh-tlf--quiet .dsh-tlf-pop{position:absolute;right:6px;top:50%;transform:translateY(-50%);",
+          "display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-radius:8px;",
+          "background:var(--dsw-alias-bg-layer-3,#353638);border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));",
+          "box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;opacity:0;pointer-events:none;",
+          "transition:opacity .12s;z-index:3;line-height:1.35}",
+          ".dsh-tlf--quiet .dsh-tlf-ev:hover .dsh-tlf-pop,.dsh-tlf--quiet .dsh-tlf-ev:focus-visible .dsh-tlf-pop{opacity:1}",
+          ".dsh-tlf--quiet .dsh-tlf-pop b{font-family:ui-monospace,Consolas,monospace;font-size:10px;font-weight:500;",
+          "color:var(--tlf-time,#f2c8b8)}",
+          ".dsh-tlf--quiet .dsh-tlf-pop span{font-size:9.5px;color:var(--dsw-alias-label-secondary,#88939c)}",
+          ".dsh-tlf--compact.dsh-tlf--quiet .dsh-tlf-ev{min-height:20px;height:20px;gap:6px}",
+          /* bars: context occupancy bar + word count */
+          ".dsh-tlf--bars .dsh-tlf-ev{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:7px}",
+          ".dsh-tlf--bars .dsh-tlf-track{position:relative;display:block;height:9px;border-radius:5px;overflow:hidden;",
+          "box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-tertiary,#7f858c) 45%,transparent);",
+          "background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),color-mix(in srgb,var(--dsw-alias-label-tertiary,#7f858c) 48%,transparent) calc(25% - 1px) 25%),color-mix(in srgb,var(--dsw-alias-label-tertiary,#7f858c) 30%,transparent)}",
+          ".dsh-tlf--bars .dsh-tlf-track i{display:block;height:100%;border-radius:4px;",
+          "background:color-mix(in srgb,var(--tlf-accent,#f14b0b) 46%,transparent)}",
+          ".dsh-tlf--bars .dsh-tlf-ev:hover .dsh-tlf-track i{background:color-mix(in srgb,var(--tlf-accent,#f14b0b) 66%,transparent)}",
+          ".dsh-tlf--bars .dsh-tlf-ev.on .dsh-tlf-track{background:color-mix(in srgb,var(--tlf-accent,#f14b0b) 13%,transparent)}",
+          ".dsh-tlf--bars .dsh-tlf-ev.on .dsh-tlf-track i{background:var(--tlf-accent,#f14b0b);",
+          "box-shadow:0 0 8px color-mix(in srgb,var(--tlf-accent,#f14b0b) 45%,transparent)}",
+          ".dsh-tlf--bars .dsh-tlf-ev.on .dsh-tlf-tm{color:var(--tlf-time,#f2c8b8);font-weight:600}",
+          ".dsh-tlf--bars .dsh-tlf-num{font-family:ui-monospace,Consolas,monospace;font-size:9.5px;text-align:right;",
+          "color:var(--dsw-alias-label-secondary,#88939c);white-space:nowrap}",
+          ".dsh-tlf--compact.dsh-tlf--bars .dsh-tlf-ev{grid-template-columns:44px minmax(0,1fr) auto;gap:5px}",
+          ".dsh-tlf--compact.dsh-tlf--bars .dsh-tlf-track{height:8px}",
+        ].join("");
+        document.head.appendChild(style);
+      } catch (error) { /* styling must never break the list */ }
+    }
+
+    /* The five timeline styles rendered as a vertical, clickable list. Shared
+     * by the compaction tab rail and the settings preview so picking a style
+     * styles both surfaces the same way. */
+    function timelineFlowList(props) {
+      ensureTimelineStyles();
+      ensureTimelineFlowStyles();
+      var events = Array.isArray(props.events) ? props.events : [];
+      var style = normalizeTimelineStyle(props.style);
+      var selected = typeof props.selected === "number" ? props.selected : -1;
+      var compact = props.compact === true;
+      var palette = accentColor();
+      var rows = events.map(function (event, i) {
+        var on = i === selected;
+        var time = clockOf(event.startedAt);
+        var chars = wordCount(event);
+        var dur = durationText(event.durationMs);
+        var before = Number(event.beforeTokens);
+        var win = Number(event.contextWindow);
+        var pct = before > 0 && win > 0 ? Math.max(0, Math.min(100, before / win * 100)) : 0;
+        var bead = Math.max(6, Math.min(compact ? 10 : 12, 6 + Math.round(chars / 220)));
+        var label = time + " · " + dur + " · " + unitText(chars);
+        var kids;
+        if (style === "capsule") {
+          kids = [
+            h("i", { key: "d", className: "dsh-tlf-dot", "aria-hidden": "true" }),
+            h("span", { key: "c", className: "dsh-tlf-cap" },
+              h("span", { className: "dsh-tlf-tm" }, time),
+              h("span", { className: "dsh-tlf-metrics" }, durationShort(event.durationMs) + " · " + unitText(chars))
+            ),
+          ];
+        } else if (style === "ring") {
+          kids = [
+            h("span", { key: "r", className: "dsh-tlf-ringwrap" }, timelineRing(compact ? 11 : 15, pct)),
+            h("span", { key: "t", className: "dsh-tlf-tm" }, time),
+            h("span", { key: "m", className: "dsh-tlf-meta" }, h("b", null, dur), " · " + unitText(chars)),
+          ];
+        } else if (style === "quiet") {
+          kids = [
+            h("i", { key: "k", className: "dsh-tlf-tick", "aria-hidden": "true" }),
+            h("span", { key: "t", className: "dsh-tlf-tm" }, time),
+            compact ? null : h("span", { key: "p", className: "dsh-tlf-pop" },
+              h("b", null, time + " · " + dur),
+              h("span", null, unitText(chars) + " · " + triggerShort(event.trigger))
+            ),
+          ];
+        } else if (style === "bars") {
+          kids = [
+            h("span", { key: "t", className: "dsh-tlf-tm" }, time),
+            h("span", {
+              key: "b", className: "dsh-tlf-track",
+              title: unitText(chars) + (pct > 0 ? " · " + t("触发时占窗口 {pct}%", { pct: pct.toFixed(1) }) : ""),
+            }, pct > 0 ? h("i", { style: { width: Math.max(2, pct).toFixed(1) + "%" } }) : null),
+            h("span", { key: "v", className: "dsh-tlf-num" }, unitText(chars)),
+          ];
+        } else {
+          kids = [
+            h("span", { key: "a", className: "dsh-tlf-axis" },
+              h("i", { className: "dsh-tlf-dot", "aria-hidden": "true", style: { width: bead + "px", height: bead + "px" } })
+            ),
+            h("span", { key: "t", className: "dsh-tlf-tm" }, time),
+            h("span", { key: "m", className: "dsh-tlf-meta" }, h("b", null, dur), " · " + unitText(chars)),
+          ];
+        }
+        return h("button", {
+          key: String(event.startedAt || i),
+          type: "button",
+          className: "dsh-tlf-ev dsh-tlf-ev--" + style + (on ? " on" : ""),
+          title: style === "quiet" && !compact ? undefined : label,
+          "aria-pressed": on ? "true" : "false",
+          onClick: typeof props.onSelect === "function" ? function () { props.onSelect(i); } : undefined,
+        }, kids);
+      });
+      return h("div", {
+        className: "dsh-tlf dsh-tlf--" + style + (compact ? " dsh-tlf--compact" : ""),
+        style: {
+          "--tlf-accent": palette.accent, "--tlf-bead": palette.bead, "--tlf-time": palette.time,
+          "--dsh-tl-accent": palette.accent, "--dsh-tl-bead": palette.bead, "--dsh-tl-time": palette.time,
+        },
+      }, rows);
+    }
+
+    /* Compact stand-in for the 「压缩」 conversation tab: shown in the display
+     * preview whenever the timeline is placed on the tab instead of the chat
+     * gutter, so the page reflects what the user will actually see. The event
+     * rows use the same five styles as the live tab rail. */
+    function CompactionTabPreview(props) {
+      var mono = "ui-monospace,Consolas,monospace";
+      var events = timelinePreviewEvents();
+      return h("div", {
+        className: "dac-tabprev",
+        style: {
+          marginTop: 2, border: "1px solid " + C.line, borderRadius: 10,
+          background: C.canvas, padding: 10,
+        },
+      },
+        h("div", { style: { width: "100%", height: 100, display: "flex", flexDirection: "column", overflow: "hidden" } },
+          h("div", {
+            style: {
+              flex: "0 0 18px", boxSizing: "border-box", display: "flex", alignItems: "stretch", gap: 11, padding: "0 2px",
+              borderBottom: "1px solid " + C.line, fontSize: 9.5, color: C.muted, whiteSpace: "nowrap",
+            },
+          },
+            h("span", { style: { display: "inline-flex", alignItems: "center" } }, t("对话")),
+            h("span", { style: { display: "inline-flex", alignItems: "center" } }, t("轨迹")),
+            h("span", { style: { position: "relative", display: "inline-flex", alignItems: "center", color: C.accent, fontWeight: 600 } },
+              t("压缩"),
+              h("i", { "aria-hidden": "true", style: { position: "absolute", left: 0, right: 0, bottom: -1, height: 2, borderRadius: "2px 2px 0 0", background: C.accent } })
+            ),
+            h("span", { style: { marginLeft: "auto", display: "inline-flex", alignItems: "center", color: C.faint, letterSpacing: 1 } }, "···")
+          ),
+          h("div", {
+            style: {
+              flex: "0 0 20px", boxSizing: "border-box", display: "flex", alignItems: "center",
+              justifyContent: "space-between", padding: "0 4px",
+            },
+          },
+            h("b", { style: { fontSize: 10.5, fontWeight: 600, color: C.text } }, t("压缩事件")),
+            h("span", { style: { fontFamily: mono, fontSize: 9, color: C.muted, fontVariantNumeric: "tabular-nums" } }, String(events.length))
+          ),
+          h("div", { style: { flex: "1 1 auto", minHeight: 0, overflow: "hidden" } },
+            timelineFlowList({ events: events, style: props.style, selected: events.length - 1, compact: true })
+          )
         )
       );
     }
@@ -2651,8 +2995,8 @@ window.__ModuleLoader__.load({
         onClick: function () { props.onChange(!on); },
         style: {
           position: "relative",
-          width: 44,
-          height: 24,
+          width: 36,
+          height: 20,
           flex: "0 0 auto",
           padding: 0,
           borderRadius: 999,
@@ -2666,10 +3010,10 @@ window.__ModuleLoader__.load({
           "aria-hidden": "true",
           style: {
             position: "absolute",
-            top: 2,
-            left: on ? 22 : 2,
-            width: 18,
-            height: 18,
+            top: 1,
+            left: on ? 18 : 2,
+            width: 16,
+            height: 16,
             borderRadius: "50%",
             background: "#fff",
             boxShadow: "0 1px 3px rgba(0,0,0,.4)",
@@ -2705,8 +3049,8 @@ window.__ModuleLoader__.load({
         style.textContent = [
           ".dsh-tl{position:fixed;z-index:6;pointer-events:auto;",
           "transform:translateY(-50%);box-sizing:border-box;",
-          ".dsh-tl *,.dsh-tl-list,.dsh-tl-list *{box-sizing:border-box}",
           "font-family:var(--dsh-font-sans,system-ui,'Segoe UI','Microsoft YaHei',sans-serif)}",
+          ".dsh-tl *,.dsh-tl-list,.dsh-tl-list *{box-sizing:border-box}",
           ".dsh-tl-list{position:relative;width:100%}",
           ".dsh-tl-line{position:absolute;left:8px;width:1px;opacity:.45;",
           "background:linear-gradient(180deg,transparent,var(--dsh-tl-accent,#f14b0b) 12%,var(--dsh-tl-accent,#f14b0b) 88%,transparent)}",
@@ -2787,7 +3131,7 @@ window.__ModuleLoader__.load({
           ".dsh-tl--ember .dsh-tl-ev.on .dsh-tl-meta b{color:var(--dsw-alias-label-primary,#eaf1f6)}",
           ".dsh-tl--capsule .dsh-tl-ev{display:block;width:100%;border-radius:8px}",
           ".dsh-tl--capsule .dsh-tl-dot{position:absolute;left:7px;top:50%;transform:translateY(-50%);z-index:2;margin-left:0}",
-          ".dsh-tl--capsule .dsh-tl-cap{display:flex;align-items:center;gap:7px;margin-left:20px;width:calc(100% - 20px);height:100%;padding:0 9px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.06));background:color-mix(in srgb,var(--dsw-alias-label-secondary,#cfd3d6) 9%,transparent)}",
+          ".dsh-tl--capsule .dsh-tl-cap{box-sizing:border-box;display:flex;align-items:center;gap:7px;margin-left:20px;width:calc(100% - 20px);height:100%;padding:0 9px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.06));background:color-mix(in srgb,var(--dsw-alias-label-secondary,#cfd3d6) 9%,transparent)}",
           ".dsh-tl--capsule .dsh-tl-tm{color:var(--dsw-alias-label-primary,#cfd3d6)}",
           ".dsh-tl--capsule .dsh-tl-metrics{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:9.5px;color:var(--dsw-alias-label-secondary,#88939c);white-space:nowrap;font-variant-numeric:tabular-nums}",
           ".dsh-tl--capsule .dsh-tl-ev:not(.on) .dsh-tl-cap:hover{border-color:rgba(241,75,11,.45)}",
@@ -3491,21 +3835,7 @@ window.__ModuleLoader__.load({
           ".dsh-ct-railhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 14px}",
           ".dsh-ct-railtitle{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary,#eaf1f6)}",
           ".dsh-ct-count{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dsw-alias-label-secondary,#88939c)}",
-          ".dsh-ct-tape{position:relative}",
-          ".dsh-ct-tape::before{content:\"\";position:absolute;left:94px;top:12px;bottom:12px;width:1px;opacity:.45;",
-          "background:linear-gradient(180deg,transparent,var(--dsh-ct-accent,#f14b0b) 12%,var(--dsh-ct-accent,#f14b0b) 88%,transparent)}",
-          ".dsh-ct-ev{position:relative;display:grid;grid-template-columns:70px 26px minmax(0,1fr);gap:6px;align-items:center;",
-          "width:100%;border:0;background:none;cursor:pointer;padding:7px 6px;border-radius:8px;text-align:left;margin-bottom:4px;color:inherit}",
-          ".dsh-ct-ev:hover{background:rgba(255,255,255,.03)}",
-          ".dsh-ct-ev.on{background:rgba(241,75,11,.12)}",
-          ".dsh-ct-time{font-family:ui-monospace,Consolas,monospace;font-size:11px;text-align:right;font-variant-numeric:tabular-nums;",
-          "color:var(--dsw-alias-label-primary,#d3d9df)}",
-          ".dsh-ct-beadwrap{display:grid;place-items:center}",
-          ".dsh-ct-bead{display:block;border-radius:50%;background:var(--dsh-ct-bead,#a84515)}",
-          ".dsh-ct-ev.on .dsh-ct-bead{background:var(--dsh-ct-accent,#f14b0b);",
-          "box-shadow:0 0 0 4px rgba(241,75,11,.16),0 0 12px rgba(241,75,11,.5)}",
-          ".dsh-ct-meta{font-size:10px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary,#88939c)}",
-          ".dsh-ct-meta b{font-weight:500;color:var(--dsw-alias-label-primary,#c9d0d8)}",
+          ".dsh-ct-events{min-height:0;padding-bottom:2px}",
           ".dsh-ct-detail{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:18px 22px 22px}",
           ".dsh-ct-detailhead{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}",
           ".dsh-ct-detailtitle{font-size:13.5px;font-weight:600;color:var(--dsw-alias-label-primary,#eaf1f6)}",
@@ -3547,6 +3877,12 @@ window.__ModuleLoader__.load({
       var selected = selState[0], setSelected = selState[1];
       var loadedState = React.useState(false);
       var loaded = loadedState[0], setLoaded = loadedState[1];
+      var prefsState = React.useState(timelinePrefs);
+      var prefs = prefsState[0], setPrefs = prefsState[1];
+
+      React.useEffect(function () {
+        return subscribeTimelinePrefs(setPrefs);
+      }, []);
 
       React.useEffect(function () {
         if (!sessionId) return undefined;
@@ -3575,6 +3911,7 @@ window.__ModuleLoader__.load({
 
       var palette = accentColor();
       var accent = palette.accent;
+      var tlStyle = normalizeTimelineStyle(prefs && prefs.style);
 
       // The host gives the view an auto-height wrapper, so `height:100%` would
       // grow with the document and scroll the rail/header out of view. Pin the
@@ -3651,21 +3988,10 @@ window.__ModuleLoader__.load({
           h("span", { className: "dsh-ct-railtitle" }, t("压缩事件")),
           h("span", { className: "dsh-ct-count" }, String(events.length))
         ),
-        h("div", { className: "dsh-ct-tape" },
-          events.map(function (event, i) {
-            var chars = wordCount(event);
-            var bead = Math.max(6, Math.min(12, 6 + Math.round(chars / 220)));
-            return h("button", {
-              key: String(event.startedAt || i),
-              type: "button",
-              className: "dsh-ct-ev" + (i === index ? " on" : ""),
-              title: clockOf(event.startedAt) + " · " + durationText(event.durationMs) + " · " + unitText(chars),
-              onClick: function () { setSelected(i); },
-            },
-              h("span", { className: "dsh-ct-time" }, clockOf(event.startedAt)),
-              h("span", { className: "dsh-ct-beadwrap" }, h("span", { className: "dsh-ct-bead", style: { width: bead + "px", height: bead + "px" } })),
-              h("span", { className: "dsh-ct-meta" }, durationText(event.durationMs) + " · ", h("b", null, unitText(chars)))
-            );
+        h("div", { className: "dsh-ct-events" },
+          timelineFlowList({
+            events: events, style: tlStyle, selected: index,
+            onSelect: function (i) { setSelected(i); },
           })
         )
       );
@@ -3701,18 +4027,206 @@ window.__ModuleLoader__.load({
       return h("div", {
         className: "dsh-ct",
         "data-dsh-handoff-compaction-tab": "1",
-        style: { "--dsh-ct-accent": accent, "--dsh-ct-bead": palette.bead },
       }, rail, detail);
+    }
+
+    /* ---------- settings section (redesigned) ---------- */
+
+    var SETTINGS_STYLE_ID = "dsh-auto-compaction-settings-style";
+    var DEFAULT_WINDOW_TOKENS = 1048576;
+    var WINDOW_MID_MAX = 120000;
+
+    function shortTokens(n) {
+      var v = Number(n) || 0;
+      return v >= 1000000
+        ? (v / 1000000).toFixed(2).replace(/\.?0+$/, "") + "M"
+        : Math.round(v / 1000) + "K";
+    }
+    function compactTokens(n) {
+      var v = Number(n) || 0;
+      if (v >= 1000) {
+        return (v / 1000 >= 100 ? Math.round(v / 1000) : (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)) + "K";
+      }
+      return String(v);
+    }
+    function windowLabel(tokens) {
+      var v = Number(tokens) || 0;
+      var m = v / 1048576;
+      if (m >= 0.9 && Math.abs(m - Math.round(m)) <= 0.05) return String(Math.round(m)) + "M";
+      if (v >= 100000) return String(Math.max(1, Math.round(v / 100000)) * 100) + "K";
+      return Math.max(1, Math.round(v / 1000)) + "K";
+    }
+    function normalizeOverrideMap(raw) {
+      var out = {};
+      if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
+        Object.keys(raw).sort().forEach(function (key) {
+          if (!/^\d+$/.test(key)) return;
+          var entry = raw[key];
+          if (entry === null || typeof entry !== "object") return;
+          var item = {};
+          var ratio = Number(entry.thresholdRatio);
+          if (Number.isFinite(ratio) && ratio > 0) item.thresholdRatio = Math.round(Math.max(0.01, Math.min(1, ratio)) * 10000) / 10000;
+          var mid = Number(entry.midTaskTriggerTokens);
+          if (Number.isFinite(mid) && mid > 0) item.midTaskTriggerTokens = Math.round(mid);
+          if (item.thresholdRatio !== undefined || item.midTaskTriggerTokens !== undefined) out[String(Number(key))] = item;
+        });
+      }
+      return JSON.stringify(out);
+    }
+    function ensureSettingsStyles() {
+      try {
+        if (typeof document === "undefined" || document.getElementById(SETTINGS_STYLE_ID) !== null) return;
+        var style = document.createElement("style");
+        style.id = SETTINGS_STYLE_ID;
+        style.textContent = [
+          ".dac{display:flex;flex-direction:column;gap:10px;box-sizing:border-box}",
+          "@media (min-width:768px){.dac{min-height:min(722px,calc(100vh - 126px))}}",
+          ".dac-top{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid " + C.line + "}",
+          ".dac-title{margin:0;font-size:15px;font-weight:650;color:" + C.text + "}",
+          ".dac-pill{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;font-size:10px;border:1px solid " + C.line + ";color:" + C.muted + ";white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}",
+          ".dac-pill.ok{color:" + C.ok + ";border-color:rgba(79,191,122,.42);background:rgba(79,191,122,.10)}",
+          ".dac-pill.off{color:" + C.error + ";border-color:rgba(229,83,75,.42);background:rgba(229,83,75,.10)}",
+          ".dac-actions{margin-left:auto;display:flex;align-items:center;gap:7px;min-width:0}",
+          ".dac-dirty{font-size:10.5px;color:" + C.faint + ";white-space:nowrap}",
+          ".dac-dirty.warn{color:" + C.error + ";font-weight:500}",
+          ".dac-dirty.ok{color:" + C.ok + "}",
+          ".dac-btn{height:28px;padding:0 11px;border-radius:7px;border:1px solid " + C.line + ";background:transparent;color:" + C.text + ";font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}",
+          ".dac-btn:hover:not(:disabled){background:rgba(127,133,140,.10)}",
+          ".dac-btn:disabled{opacity:.45;cursor:default}",
+          ".dac-btn.primary{background:var(--dac-accent);border-color:transparent;color:#fff;font-weight:600}",
+          ".dac-btn.primary:disabled{background:rgba(127,133,140,.22);color:" + C.muted + ";opacity:1}",
+          ".dac-msg{font-size:11px;line-height:1.5}",
+          ".dac-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px}",
+          ".dac-col{min-width:0;display:flex;flex-direction:column}",
+          ".dac-col + .dac-col{border-left:1px solid " + C.line + ";padding-left:20px}",
+          ".dac-blk{padding:16px 0 17px;border-bottom:1px solid " + C.line + "}",
+          ".dac-blk:first-child{padding-top:4px}",
+          ".dac-blk:last-child{border-bottom:0}",
+          ".dac-blk h3{margin:0 0 10px;font-size:11px;font-weight:650;letter-spacing:.3px;color:" + C.muted + "}",
+          ".dac-blk h3 .dac-sub{font-weight:400;color:" + C.faint + "}",
+          ".dac-line{display:flex;align-items:center;gap:7px;min-height:28px;flex-wrap:nowrap}",
+          ".dac-line + .dac-line{margin-top:6px}",
+          ".dac-lb{font-size:12px;color:" + C.text + ";white-space:nowrap}",
+          ".dac-grow{flex:1 1 auto;min-width:0}",
+          ".dac-hint{font-size:10px;color:" + C.faint + ";line-height:1.5}",
+          ".dac-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid " + C.line + ";border-radius:8px;background:rgba(127,133,140,.06);flex:0 0 auto}",
+          ".dac-seg button{height:24px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:6px;background:transparent;color:" + C.muted + ";font:inherit;font-size:11px;padding:0 9px;cursor:pointer;white-space:nowrap}",
+          ".dac-seg button:disabled{opacity:.45;cursor:default}",
+          ".dac-seg button.on{background:var(--dac-accent-soft);color:" + C.text + ";font-weight:600;box-shadow:inset 0 0 0 1px var(--dac-accent-line)}",
+          ".dac-seg.full{display:flex;width:100%}",
+          ".dac-seg.full button{flex:1 1 0;min-width:0;padding:0 2px;font-size:9.5px;gap:3px}",
+          ".dac-seg.full.tlopt button{font-size:9px;letter-spacing:-.1px}",
+          ".dac-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}",
+          ".dac-chip{font:inherit;font-size:10px;line-height:16px;padding:1px 8px;border-radius:999px;border:1px solid " + C.line + ";background:transparent;color:" + C.muted + ";cursor:pointer;white-space:nowrap}",
+          ".dac-chip.on{border-color:var(--dac-accent-line);background:var(--dac-accent-soft);color:" + C.text + "}",
+          ".dac-wtabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 5px}",
+          ".dac-wtab{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:8px;border:1px solid " + C.line + ";background:rgba(127,133,140,.05);color:" + C.muted + ";font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}",
+          ".dac-wtab:hover{color:" + C.text + "}",
+          ".dac-wtab.on{border-color:var(--dac-accent-line);background:var(--dac-accent-soft);color:" + C.text + ";font-weight:600}",
+          ".dac-wtab i{font-style:normal;font-size:9px;color:" + C.faint + ";font-variant-numeric:tabular-nums}",
+          ".dac-wtab.on i{color:var(--dac-accent)}",
+          ".dac-wtab.has-ov::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--dac-accent);margin-left:1px}",
+          ".dac-trigstate{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:5px;flex-wrap:wrap}",
+          ".dac-tstate{font-size:10px;color:" + C.faint + ";white-space:nowrap}",
+          ".dac-tstate.ov{color:var(--dac-accent)}",
+          ".dac-rg{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(127,133,140,.45);flex:1 1 auto;min-width:36px;accent-color:var(--dac-accent);cursor:pointer;margin:0}",
+          ".dac-rg::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--dac-accent);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}",
+          ".dac-numwrap{display:inline-flex;align-items:center;height:28px;border:1px solid " + C.line + ";border-radius:7px;background:" + C.field + ";overflow:hidden;flex:0 0 auto}",
+          ".dac-numwrap input{width:40px;height:26px;border:0;background:transparent;text-align:right;padding:0 2px 0 6px;font:inherit;font-size:12px;color:" + C.text + ";font-variant-numeric:tabular-nums;outline:none}",
+          ".dac-numwrap i{font-style:normal;font-size:10.5px;color:" + C.faint + ";padding:0 6px 0 2px}",
+          ".dac-numwrap.wide input{width:56px}",
+          ".dac-numwrap.bad{border-color:" + C.error + "}",
+          ".dac-val{font-size:11px;color:" + C.text + ";font-variant-numeric:tabular-nums;white-space:nowrap;font-family:ui-monospace,Consolas,monospace}",
+          ".dac-readout{font-size:10px;color:" + C.faint + ";font-variant-numeric:tabular-nums;line-height:1.5}",
+          ".dac-readout b{font-weight:500;color:" + C.muted + "}",
+          ".dac-link{border:0;background:transparent;color:var(--dac-accent);font:inherit;font-size:10.5px;padding:2px 0;cursor:pointer;white-space:nowrap}",
+          ".dac-link:hover{text-decoration:underline}",
+          ".dac-link:disabled{opacity:.45;cursor:default;text-decoration:none}",
+          ".dac-mini{height:26px;padding:0 8px;border-radius:6px;border:1px solid " + C.line + ";background:transparent;color:" + C.muted + ";font:inherit;font-size:10.5px;cursor:pointer;white-space:nowrap}",
+          ".dac-mini:hover:not(:disabled){color:" + C.text + ";background:rgba(127,133,140,.08)}",
+          ".dac-field{height:28px;border:1px solid " + C.line + ";border-radius:7px;background:" + C.field + ";display:flex;align-items:center;padding:0 8px;min-width:0}",
+          ".dac-field input{flex:1;min-width:0;border:0;background:transparent;height:26px;font-size:11px;font-family:ui-monospace,Consolas,monospace;outline:none;color:" + C.text + "}",
+          ".dac-err{color:" + C.error + ";font-size:10.5px;line-height:1.45}",
+          ".dac-ruler{position:relative;height:10px;border-radius:5px;background:rgba(127,133,140,.18);border:1px solid " + C.line + ";margin:8px 0 5px}",
+          ".dac-ruler i{position:absolute;pointer-events:none}",
+          ".dac-ruler .used{top:0;bottom:0;left:0;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(76,141,255,.30),rgba(76,141,255,.58))}",
+          ".dac-ruler .tail{top:0;bottom:0;right:0;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,rgba(127,133,140,.45) 0 2px,transparent 2px 5px)}",
+          ".dac-ruler .eff{top:-3px;bottom:-3px;width:2px;border-radius:1px;background:#f14b0b}",
+          ".dac-ruler .mid{top:-3px;bottom:-3px;width:2px;border-radius:1px;background:" + C.text + ";opacity:.85}",
+          ".dac-legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:9.5px;color:" + C.faint + ";font-variant-numeric:tabular-nums}",
+          ".dac-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px;vertical-align:-1px}",
+          ".dac-legend .lg-used{background:rgba(76,141,255,.65)}",
+          ".dac-legend .lg-eff{background:#f14b0b}",
+          ".dac-legend .lg-mid{background:" + C.text + "}",
+          ".dac-legend .lg-tail{border:1px solid " + C.line + ";background:repeating-linear-gradient(135deg,rgba(127,133,140,.7) 0 2px,transparent 2px 4px)}",
+          ".dac-legend b{font-weight:500;color:" + C.muted + "}",
+          ".dac-mock{margin-top:1px}",
+          ".dac-tlbox{margin-top:2px}",
+          ".dac-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:auto;padding-top:14px}",
+          ".dac-fb-hint{font-size:11px;color:" + C.faint + ";white-space:nowrap}",
+          ".dac-fb-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px 0 10px;border-radius:10px;border:1px solid " + C.line + ";background:rgba(127,133,140,.05);color:" + C.text + ";font:inherit;font-size:12px;line-height:1;text-decoration:none;white-space:nowrap}",
+          ".dac-fb-btn:hover{background:rgba(127,133,140,.12)}",
+          ".dac-fb-btn svg.gh{width:15px;height:15px;fill:" + C.muted + ";flex:0 0 auto}",
+          ".dac-fb-btn:hover svg.gh{fill:" + C.text + "}",
+          ".dac-fb-btn svg.arr{width:11px;height:11px;stroke:" + C.muted + ";fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}",
+          /* ---- 语义色点缀（方案一）：绿=正向状态，琥珀=需注意/覆盖，蓝=操作/信息，红=未保存/停用，紫=中途线 ---- */
+          ".dac-title{color:#f1f3f5}",
+          ".dac-pill.ok{color:#93e3b0;border-color:rgba(79,191,122,.55);background:rgba(79,191,122,.13)}",
+          ".dac-pill.off{color:#ff9f97;border-color:rgba(242,109,109,.52);background:rgba(242,109,109,.13)}",
+          ".dac-dirty.warn{color:#ff9f97;background:rgba(242,109,109,.13);border:1px solid rgba(242,109,109,.52);border-radius:999px;padding:1px 8px}",
+          ".dac-actions .dac-btn:not(.primary){color:#f4cf7a;border-color:rgba(232,179,65,.55);background:rgba(232,179,65,.14)}",
+          ".dac-actions .dac-btn:not(.primary):hover:not(:disabled){background:rgba(232,179,65,.22)}",
+          ".dac-actions .dac-btn:disabled{opacity:.38}",
+          ".dac-btn.primary{box-shadow:0 2px 10px rgba(76,141,255,.28)}",
+          ".dac .dac-chip.on{border-color:rgba(79,191,122,.55);background:rgba(79,191,122,.13);color:#d9f5e4}",
+          ".dac .dac-wtab i{background:rgba(127,133,140,.16);border-radius:999px;padding:0 4px;line-height:12px}",
+          ".dac .dac-wtab.on{border-color:rgba(91,155,255,.55);background:rgba(91,155,255,.15);color:#e6f0ff}",
+          ".dac .dac-wtab.on i{color:#aacaff}",
+          ".dac .dac-wtab.has-ov::after{background:#e8b341;box-shadow:0 0 5px #e8b341}",
+          ".dac .dac-wtab.has-ov:not(.on){border-color:rgba(232,179,65,.55);background:rgba(232,179,65,.14);color:#ffe4a8}",
+          ".dac .dac-tstate.ov{color:#f4cf7a}",
+          ".dac .dac-trigstate .dac-link{color:#9ec2ff}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-rg{accent-color:#e8b341}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-rg::-webkit-slider-thumb{background:#e8b341}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-line button[role=switch] ~ .dac-rg{accent-color:#5b9bff}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-line button[role=switch] ~ .dac-rg::-webkit-slider-thumb{background:#5b9bff}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-numwrap{border-color:rgba(232,179,65,.55);background:rgba(232,179,65,.08)}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-numwrap input{color:#ffe0a0}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(2) .dac-numwrap i{color:#e8b341}",
+          ".dac .dac-readout b{color:#f4cf7a}",
+          ".dac .dac-val{color:#aacaff}",
+          ".dac .dac-col:first-child .dac-blk:nth-child(3) .dac-numwrap i{color:#e8b341}",
+          ".dac .dac-field{border-color:rgba(91,155,255,.30)}",
+          ".dac .dac-ruler .eff{background:#e8b341}",
+          ".dac .dac-ruler .mid{background:#ac8cff}",
+          ".dac .dac-ruler .tail{background:repeating-linear-gradient(135deg,rgba(79,191,122,.58) 0 2px,transparent 2px 5px)}",
+          ".dac .dac-legend .lg-used{background:rgba(91,155,255,.75)}",
+          ".dac .dac-legend .lg-eff{background:#e8b341}",
+          ".dac .dac-legend .lg-tail{border-color:rgba(79,191,122,.5);background:repeating-linear-gradient(135deg,rgba(79,191,122,.85) 0 2px,transparent 2px 4px)}",
+          ".dac .dac-legend .lg-mid{background:#ac8cff}",
+          ".dac .dac-legend b{color:#d6dbe1}",
+          ".dac .tlopt button.on{background:rgba(241,75,11,.15);color:#ffe2d3;box-shadow:inset 0 0 0 1px rgba(241,75,11,.58)}",
+          ".dac-fb-btn{border-color:rgba(91,155,255,.34);background:rgba(91,155,255,.07);color:#dbe6f5}",
+          ".dac-fb-btn:hover{background:rgba(91,155,255,.14)}",
+          ".dac-fb-btn svg.gh{fill:#5b9bff}",
+          ".dac-fb-btn:hover svg.gh{fill:#9ec2ff}",
+          ".dac-fb-btn svg.arr{stroke:#9ec2ff}",
+          "@media (max-width: 767px){.dac-cols{grid-template-columns:minmax(0,1fr)}.dac-col + .dac-col{border-left:0;padding-left:0;border-top:1px solid " + C.line + ";margin-top:4px}}",
+        ].join("\n");
+        document.head.appendChild(style);
+      } catch (error) { /* styling must never break the settings page */ }
     }
 
     function Section(props) {
       useLocaleRevision();
+      ensureStatusStyles();
+      ensureSettingsStyles();
       var connection = props.connection;
       var loaded = React.useState(null);
       var settings = loaded[0], setSettings = loaded[1];
       var draftState = React.useState(null);
       var draft = draftState[0], setDraft = draftState[1];
-      var statusState = React.useState({ loading: true, error: "", saving: false, saved: false });
+      var statusState = React.useState({ loading: true, error: "", saving: false, saved: false, note: "" });
       var status = statusState[0], setStatus = statusState[1];
       var scopeState = React.useState({ loading: true, error: "", value: null });
       var scope = scopeState[0], setScope = scopeState[1];
@@ -3720,7 +4234,10 @@ window.__ModuleLoader__.load({
       var token = tokenState[0], setToken = tokenState[1];
       var capState = React.useState(null);
       var capDraft = capState[0], setCapDraft = capState[1];
-      ensureStatusStyles();
+      var windowsState = React.useState({ loading: true, error: "", value: null });
+      var windowsData = windowsState[0], setWindowsData = windowsState[1];
+      var tabState = React.useState("default");
+      var winTab = tabState[0], setWinTab = tabState[1];
 
       // Which presets exist and which of them this plugin's patch reaches is
       // DSH's answer, not ours, so it is read fresh each time the section opens.
@@ -3744,19 +4261,121 @@ window.__ModuleLoader__.load({
           setSettings(value); setDraft(value);
           publishDisplayStyle(value && value.displayStyle);
           publishTimelinePrefs(value);
-          setStatus({ loading: false, error: "", saving: false, saved: false });
+          setStatus({ loading: false, error: "", saving: false, saved: false, note: "" });
         }).catch(function (error) {
-          if (alive) setStatus({ loading: false, error: String(error && error.message || error), saving: false, saved: false });
+          if (alive) setStatus({ loading: false, error: String(error && error.message || error), saving: false, saved: false, note: "" });
         });
         return function () { alive = false; };
       }, [connection]);
 
-      if (status.loading) return h("div", { style: { color: C.muted, padding: 18, fontSize: 13 } }, t("读取设置中…"));
-      if (status.error && !draft) return h("div", { style: { color: "var(--dsw-alias-state-warn-primary, #e0b341)", padding: 18, fontSize: 13, lineHeight: 1.8 } }, t("无法读取设置：") + status.error);
+      // Live model windows (providers -> models -> resolveModelInfo). Refreshed
+      // every time the settings section becomes visible again: model context
+      // windows can be edited in DSH while this page is still mounted, and a
+      // tab for a window no current model exposes must disappear. A failure
+      // here is non-fatal: saved overrides remain editable while the query is
+      // unavailable.
+      React.useEffect(function () {
+        var alive = true;
+        var seq = 0;
+        var lastFetch = 0;
+        var wasVisible = false;
+        var root = null;
+        var timer = null;
+        var observer = null;
+        function queryRoot() {
+          try {
+            return typeof document !== "undefined" && typeof document.querySelector === "function"
+              ? document.querySelector(".dac-section.dac") : null;
+          } catch (error) { return null; }
+        }
+        function isVisible(el) {
+          try {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
+            if (!el || el.isConnected === false) return false;
+            return typeof el.getClientRects !== "function" || el.getClientRects().length > 0;
+          } catch (error) { return true; }
+        }
+        function load(force) {
+          if (!alive) return;
+          var now = Date.now();
+          if (!force && now - lastFetch < 800) return;
+          lastFetch = now;
+          var mine = ++seq;
+          setWindowsData(function (previous) { return { loading: true, error: "", value: previous.value }; });
+          call(connection, "windows", {}, 12000).then(function (value) {
+            if (!alive || mine !== seq) return;
+            setWindowsData({ loading: false, error: "", value: value && typeof value === "object" ? value : { windows: [] } });
+          }).catch(function (error) {
+            if (!alive || mine !== seq) return;
+            setWindowsData({ loading: false, error: String(error && error.message || error), value: null });
+          });
+        }
+        function attachObserver() {
+          if (observer === null) return;
+          if (root && root.isConnected !== false && typeof observer.observe === "function" && root !== attachObserver.observed) {
+            try { observer.observe(root); attachObserver.observed = root; } catch (error) { /* ignore */ }
+          }
+        }
+        function checkVisible() {
+          root = root && root.isConnected !== false ? root : queryRoot();
+          attachObserver();
+          var visible = isVisible(root);
+          if (visible && !wasVisible) load(false);
+          wasVisible = visible;
+          return visible;
+        }
+        function wake() {
+          if (!alive) return;
+          root = root && root.isConnected !== false ? root : queryRoot();
+          attachObserver();
+          var visible = isVisible(root);
+          wasVisible = visible;
+          if (visible) load(true);
+        }
+        function onVisibilityChange() { wake(); }
+        function onFocus() { wake(); }
+        load(true);
+        try {
+          if (typeof setInterval === "function") timer = setInterval(function () { checkVisible(); }, 500);
+          if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+            document.addEventListener("visibilitychange", onVisibilityChange);
+          }
+          if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+            window.addEventListener("focus", onFocus);
+          }
+          if (typeof IntersectionObserver !== "undefined") {
+            observer = new IntersectionObserver(function (entries) {
+              for (var i = 0; i < entries.length; i += 1) {
+                if (entries[i].isIntersecting && alive) load(false);
+              }
+            }, { threshold: 0.01 });
+            attachObserver();
+          }
+        } catch (error) { /* visibility watchers are best-effort */ }
+        return function () {
+          alive = false;
+          if (timer !== null) clearInterval(timer);
+          if (observer !== null && typeof observer.disconnect === "function") observer.disconnect();
+          try {
+            if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+              document.removeEventListener("visibilitychange", onVisibilityChange);
+            }
+            if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+              window.removeEventListener("focus", onFocus);
+            }
+          } catch (error) { /* ignore */ }
+        };
+      }, [connection, token]);
 
-      var base = draft || { enabled: true, thresholdRatio: 0.9, scope: "global", presets: [], templateFile: "", displayStyle: "orbit", timelineStyle: "ember", midTaskEnabled: false, midTaskTriggerTokens: MID_TASK_MIN_TRIGGER, suppressFailureHint: false };
+      if (status.loading) return h("div", { style: { color: C.muted, padding: 18, fontSize: 13 } }, t("读取设置中…"));
+      if (status.error && !draft) return h("div", { style: { color: C.warn || "#e0b341", padding: 18, fontSize: 13, lineHeight: 1.8 } }, t("无法读取设置：") + status.error);
+
+      var base = draft || {
+        enabled: true, thresholdRatio: 0.9, scope: "global", presets: [], templateFile: "",
+        displayStyle: "orbit", timelineStyle: "ember", timelineEnabled: true, timelinePosition: "chat",
+        midTaskEnabled: false, midTaskTriggerTokens: MID_TASK_MIN_TRIGGER, windowTriggers: {},
+      };
       var enabled = base.enabled !== false;
-      var ratio = Math.round((Number(base.thresholdRatio) || 0.9) * 100);
       var scopePreset = base.scope === "preset";
       var presets = Array.isArray(base.presets) ? base.presets : [];
       var template = base.templateFile || "";
@@ -3766,11 +4385,14 @@ window.__ModuleLoader__.load({
       var tlPosition = normalizeTimelinePosition(base.timelinePosition);
       var tlStyle = normalizeTimelineStyle(base.timelineStyle);
       var midEnabled = base.midTaskEnabled === true;
-      var midRaw = Number(base.midTaskTriggerTokens);
-      var midValue = Number.isFinite(midRaw)
-        ? Math.max(MID_TASK_MIN_TRIGGER, Math.min(MID_TASK_EXAMPLE_MAX, Math.floor(midRaw)))
+      var defaultRatioRaw = Number(base.thresholdRatio);
+      var defaultRatioFrac = Number.isFinite(defaultRatioRaw) && defaultRatioRaw > 0 && defaultRatioRaw <= 1 ? defaultRatioRaw : 0.9;
+      var defaultMid = Number(base.midTaskTriggerTokens);
+      defaultMid = Number.isFinite(defaultMid) && defaultMid > 0
+        ? Math.max(MID_TASK_MIN_TRIGGER, Math.min(WINDOW_MID_MAX, Math.floor(defaultMid)))
         : MID_TASK_MIN_TRIGGER;
-      var hintOn = base.suppressFailureHint !== true;
+      var overrides = base.windowTriggers && typeof base.windowTriggers === "object" && !Array.isArray(base.windowTriggers) ? base.windowTriggers : {};
+
       var capDefaultRaw = Number(base.defaultSummaryMaxTokens);
       var capDefault = Number.isFinite(capDefaultRaw) && capDefaultRaw >= 1 ? Math.floor(capDefaultRaw) : 20000;
       var capText = capDraft === null ? (base.summaryMaxTokens !== undefined ? String(base.summaryMaxTokens) : String(capDefault)) : capDraft;
@@ -3780,9 +4402,6 @@ window.__ModuleLoader__.load({
         : !Number.isInteger(capParsed) ? t("请输入整数 tokens。")
           : capParsed < 8192 ? t("最低 8,192 tokens：再小摘要装不下模板小节，会反复触发续写。") : "";
       var capValue = capError !== "" || capParsed === undefined || capParsed === capDefault ? undefined : capParsed;
-      var capMessage = capError !== "" ? capError
-        : capTrim === "" ? t("留空 = 恢复默认 {tokens} tokens。", { tokens: fmt(capDefault) })
-          : t("下一次压缩生效：单次摘要上限 {tokens} tokens。", { tokens: fmt(capParsed) });
 
       /* Only presets the takeover rows reach can be selected; the rest stay
        * native and would be misleading to offer. */
@@ -3790,63 +4409,143 @@ window.__ModuleLoader__.load({
         ? scope.value.presets.filter(function (p) { return p && p.covered === true; })
         : [];
 
-      var budget = EXAMPLE_WINDOW - EXAMPLE_RESERVED;
+      /* Window tabs: only windows some connected model currently exposes. Saved
+       * overrides for windows that no model has anymore are stale and must not
+       * linger as tabs; keep them only while the live query failed or was
+       * partial (some provider could not be inspected). */
+      var liveWindows = windowsData.value && Array.isArray(windowsData.value.windows) ? windowsData.value.windows : null;
+      var windowsFailed = windowsData.error !== "" || (liveWindows === null && windowsData.loading !== true);
+      var windowsPartial = liveWindows !== null && Array.isArray(windowsData.value.failures) && windowsData.value.failures.length > 0;
+      var winList = [];
+      var seenWin = {};
+      (liveWindows || []).forEach(function (w) {
+        var tokens = Number(w && w.tokens);
+        if (!Number.isInteger(tokens) || tokens <= 0) return;
+        var key = String(tokens);
+        if (seenWin[key]) return;
+        seenWin[key] = true;
+        winList.push({ tokens: tokens, models: Array.isArray(w.models) ? w.models : [], live: true });
+      });
+      if (liveWindows === null ? windowsFailed : windowsPartial) {
+        Object.keys(overrides).forEach(function (key) {
+          if (seenWin[key] || !/^\d+$/.test(key)) return;
+          var tokens = Number(key);
+          if (!Number.isInteger(tokens) || tokens <= 0) return;
+          seenWin[key] = true;
+          winList.push({ tokens: tokens, models: [], live: false });
+        });
+      }
+      winList.sort(function (a, b) { return a.tokens - b.tokens; });
+      var activeKey = winTab === "default" || !seenWin[winTab] ? "default" : winTab;
+      var override = activeKey === "default" ? undefined : overrides[activeKey];
+      var overriding = activeKey !== "default" && override !== undefined && override !== null;
+      var activeWindow = activeKey === "default" ? DEFAULT_WINDOW_TOKENS : Number(activeKey);
+      var activeRatioFrac = overriding && typeof override.thresholdRatio === "number" && override.thresholdRatio > 0 && override.thresholdRatio <= 1
+        ? override.thresholdRatio : defaultRatioFrac;
+      var activeRatio = Math.round(activeRatioFrac * 100);
+      var activeMid = overriding && Number.isFinite(Number(override.midTaskTriggerTokens)) && Number(override.midTaskTriggerTokens) > 0
+        ? Math.max(MID_TASK_MIN_TRIGGER, Math.min(WINDOW_MID_MAX, Math.floor(Number(override.midTaskTriggerTokens))))
+        : defaultMid;
+
+      // Real numbers for the selected window and its effective trigger settings.
+      var budget = activeWindow - EXAMPLE_RESERVED;
       var ceiling = budget - EXAMPLE_HEADROOM;
-      var eff = Math.min(Math.round(budget * ratio / 100), ceiling);
-      var capped = Math.round(budget * ratio / 100) > ceiling;
-      // Water-level illustration for the settings example: used head, the
-      // verbatim tail the selector keeps, and the trigger line.
-      var midUsed = EXAMPLE_WINDOW - midValue;
-      var midUsedPct = midUsed / EXAMPLE_WINDOW * 100;
-      var midTailPct = ((EXAMPLE_WINDOW - EXAMPLE_RESERVED) * 0.16) / EXAMPLE_WINDOW * 100;
-      var dirty = settings === null || (settings.enabled !== false) !== enabled ||
-        Math.round((settings.thresholdRatio || 0.9) * 100) !== ratio ||
-        settings.scope !== base.scope ||
-        JSON.stringify(settings.presets || []) !== JSON.stringify(presets) ||
-        (settings.templateFile || "") !== template ||
-        normalizeDisplayStyle(settings.displayStyle) !== themeStyle ||
-        (settings.timelineEnabled !== false) !== tlEnabled ||
-        normalizeTimelinePosition(settings.timelinePosition) !== tlPosition ||
-        normalizeTimelineStyle(settings.timelineStyle) !== tlStyle ||
-        (settings.midTaskEnabled === true) !== midEnabled ||
-        (Number(settings.midTaskTriggerTokens) || MID_TASK_MIN_TRIGGER) !== midValue ||
-        (settings.suppressFailureHint === true) !== !hintOn ||
-        (settings.summaryMaxTokens ?? undefined) !== capValue;
+      var rawEff = Math.round(budget * activeRatio / 100);
+      var eff = Math.min(rawEff, ceiling);
+      var capped = rawEff > ceiling;
+      var tail = Math.round(budget * 0.16);
+      var midUsed = activeWindow - activeMid;
+      var usedPct = midUsed / activeWindow * 100;
+      var tailPct = tail / activeWindow * 100;
+      var effPct = eff / activeWindow * 100;
+      var budgetLine = t("预算 {budget} · {ratio}% ≈ {tokens} tokens", { budget: shortTokens(budget), ratio: String(activeRatio), tokens: fmt(eff) }) +
+        (capped ? t("（已封顶）") : " · " + t("余 {tokens}", { tokens: fmt(budget - eff) }));
 
-      // Every field is read from disk at decision time, so an unsaved edit says
-      // nothing has happened yet: mark just that field 保存后生效.
       var saved = settings;
-      var scopeIsPending = saved !== null && (saved.scope === "preset") !== scopePreset;
-      var presetsIsPending = saved !== null && scopePreset &&
-        JSON.stringify(presets.slice().sort()) !== JSON.stringify((saved.presets || []).slice().sort());
-      var pending = {
-        enabled: saved !== null && (saved.enabled !== false) !== enabled,
-        scope: scopeIsPending || presetsIsPending,
-        display: saved !== null && normalizeDisplayStyle(saved.displayStyle) !== themeStyle,
-        timeline: saved !== null && (saved.timelineEnabled !== false) !== tlEnabled,
-        position: saved !== null && normalizeTimelinePosition(saved.timelinePosition) !== tlPosition,
-        style: saved !== null && normalizeTimelineStyle(saved.timelineStyle) !== tlStyle,
-        midTask: saved !== null && (saved.midTaskEnabled === true) !== midEnabled,
-        midTrigger: saved !== null && (Number(saved.midTaskTriggerTokens) || MID_TASK_MIN_TRIGGER) !== midValue,
-        hint: saved !== null && (saved.suppressFailureHint === true) !== !hintOn,
-        ratio: saved !== null && Math.round((saved.thresholdRatio || 0.9) * 100) !== ratio,
-        cap: saved !== null && (saved.summaryMaxTokens ?? undefined) !== capValue,
-        template: saved !== null && (saved.templateFile || "") !== template,
-      };
-      var pendingTag = function (on) {
-        return on ? h("span", { "aria-live": "polite", style: pendingStyle }, t("（保存后生效）")) : null;
-      };
+      var dirtyFields = [];
+      if (saved !== null) {
+        if ((saved.enabled !== false) !== enabled) dirtyFields.push("enabled");
+        if (saved.scope !== base.scope || JSON.stringify(saved.presets || []) !== JSON.stringify(presets)) dirtyFields.push("scope");
+        var savedRatio = Number(saved.thresholdRatio);
+        var savedRatioFrac = Number.isFinite(savedRatio) && savedRatio > 0 && savedRatio <= 1 ? savedRatio : 0.9;
+        var savedMidRaw = Number(saved.midTaskTriggerTokens);
+        var savedMid = Number.isFinite(savedMidRaw) && savedMidRaw > 0
+          ? Math.max(MID_TASK_MIN_TRIGGER, Math.min(WINDOW_MID_MAX, Math.floor(savedMidRaw)))
+          : MID_TASK_MIN_TRIGGER;
+        if (Math.round(savedRatioFrac * 10000) !== Math.round(defaultRatioFrac * 10000)
+          || savedMid !== defaultMid
+          || normalizeOverrideMap(saved.windowTriggers) !== normalizeOverrideMap(overrides)) dirtyFields.push("trigger");
+        if (normalizeDisplayStyle(saved.displayStyle) !== themeStyle) dirtyFields.push("display");
+        if ((saved.timelineEnabled !== false) !== tlEnabled
+          || normalizeTimelinePosition(saved.timelinePosition) !== tlPosition
+          || normalizeTimelineStyle(saved.timelineStyle) !== tlStyle) dirtyFields.push("timeline");
+        if ((saved.midTaskEnabled === true) !== midEnabled) dirtyFields.push("mid");
+        var savedCap = saved.summaryMaxTokens !== undefined && saved.summaryMaxTokens !== capDefault ? saved.summaryMaxTokens : undefined;
+        if (savedCap !== capValue) dirtyFields.push("cap");
+        if ((saved.templateFile || "") !== template) dirtyFields.push("template");
+      }
+      var pendingCount = dirtyFields.length;
+      var canSave = pendingCount > 0 && capError === "" && !status.saving;
 
-      function patch(next) { setDraft(Object.assign({}, base, next)); setStatus({ loading: false, error: "", saving: false, saved: false }); }
+      function patch(next) {
+        setDraft(Object.assign({}, base, next));
+        setStatus({ loading: false, error: "", saving: false, saved: false, note: "" });
+      }
       function setPreset(id) {
         var next = presets.indexOf(id) >= 0 ? presets.filter(function (v) { return v !== id; }) : presets.concat([id]);
         patch({ presets: next });
       }
+      function updateTrigger(field, value) {
+        if (activeKey === "default") {
+          var single = {};
+          single[field] = value;
+          patch(single);
+          return;
+        }
+        var map = Object.assign({}, overrides);
+        var current = Object.assign({ thresholdRatio: defaultRatioFrac, midTaskTriggerTokens: defaultMid }, map[activeKey] || {});
+        current[field] = value;
+        map[activeKey] = current;
+        patch({ windowTriggers: map });
+      }
+      function setRatioPercent(value) {
+        var n = Number(value);
+        if (!Number.isFinite(n)) return;
+        n = Math.max(1, Math.min(100, Math.round(n)));
+        updateTrigger("thresholdRatio", n / 100);
+      }
+      function setMidTokens(value) {
+        var n = Number(value);
+        if (!Number.isFinite(n)) return;
+        n = Math.max(MID_TASK_MIN_TRIGGER, Math.min(WINDOW_MID_MAX, Math.round(n)));
+        updateTrigger("midTaskTriggerTokens", n);
+      }
+      function inheritActiveWindow() {
+        if (activeKey === "default") return;
+        var map = Object.assign({}, overrides);
+        delete map[activeKey];
+        patch({ windowTriggers: map });
+      }
       function save() {
-        setStatus({ loading: false, error: "", saving: true, saved: false });
+        if (!canSave) return;
+        setStatus({ loading: false, error: "", saving: true, saved: false, note: "" });
+        var windowPayload = {};
+        var windowsComplete = windowsData.value !== null && windowsData.error === "" && Array.isArray(windowsData.value.windows)
+          && !(Array.isArray(windowsData.value.failures) && windowsData.value.failures.length > 0);
+        Object.keys(overrides).forEach(function (key) {
+          if (windowsComplete && !seenWin[key]) return;
+          var entry = overrides[key];
+          if (!entry || typeof entry !== "object") return;
+          var item = {};
+          var r = Number(entry.thresholdRatio);
+          if (Number.isFinite(r) && r > 0) item.thresholdRatio = Math.round(Math.max(0.01, Math.min(1, r)) * 10000) / 10000;
+          var m = Number(entry.midTaskTriggerTokens);
+          if (Number.isFinite(m) && m > 0) item.midTaskTriggerTokens = Math.round(m);
+          if (Object.keys(item).length > 0) windowPayload[key] = item;
+        });
         call(connection, "set", {
           enabled: enabled,
-          thresholdRatio: ratio,
+          thresholdRatio: defaultRatioFrac * 100,
           scope: scopePreset ? "preset" : "global",
           presets: presets,
           templateFile: template,
@@ -3855,315 +4554,265 @@ window.__ModuleLoader__.load({
           timelinePosition: tlPosition,
           timelineStyle: tlStyle,
           midTaskEnabled: midEnabled,
-          midTaskTriggerTokens: midValue,
-          suppressFailureHint: !hintOn,
+          midTaskTriggerTokens: defaultMid,
+          windowTriggers: windowPayload,
           summaryMaxTokens: capValue,
         }).then(function (value) {
           setSettings(value); setDraft(value);
           setCapDraft(null);
           publishDisplayStyle(value && value.displayStyle);
           publishTimelinePrefs(value);
-          setStatus({ loading: false, error: "", saving: false, saved: true });
-          setToken(token + 1);
+          setStatus({ loading: false, error: "", saving: false, saved: true, note: "" });
         }).catch(function (error) {
-          setStatus({ loading: false, error: String(error && error.message || error), saving: false, saved: false });
+          setStatus({ loading: false, error: String(error && error.message || error), saving: false, saved: false, note: "" });
         });
       }
-
-      function discard() { setDraft(settings); setCapDraft(null); setStatus({ loading: false, error: "", saving: false, saved: false }); }
+      function discard() {
+        setDraft(settings); setCapDraft(null);
+        setStatus({ loading: false, error: "", saving: false, saved: false, note: "" });
+      }
       function open(kind) {
         call(connection, "open", { kind: kind, path: template }).then(function () {
           setStatus({ loading: false, error: "", saving: false, saved: false, note: t("已打开") });
         }).catch(function (error) {
-          setStatus({ loading: false, error: String(error && error.message || error), saving: false, saved: false });
+          setStatus({ loading: false, error: String(error && error.message || error), saving: false, saved: false, note: "" });
         });
       }
 
-      var rowStyle = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "14px 0", borderBottom: "1px solid " + C.line };
-      var labelStyle = { fontSize: 13.5, fontWeight: 600, color: C.text };
-      var subStyle = { fontSize: 12, color: C.muted, marginTop: 3, lineHeight: 1.6 };
-      var btnBase = { border: "1px solid " + C.line, background: "transparent", color: C.text, fontSize: 12, padding: "6px 11px", borderRadius: 7, cursor: "pointer", font: "inherit", whiteSpace: "nowrap" };
-      var btnPrimary = Object.assign({}, btnBase, { borderColor: "transparent", background: C.accent, color: "#fff", fontWeight: 600 });
-      var seg = function (active, label, onClick) {
-        return h("button", {
-          type: "button", onClick: onClick,
-          style: { border: 0, cursor: "pointer", font: "inherit", fontSize: 12.5, padding: "7px 14px", background: active ? C.accentSoft : "transparent", boxShadow: active ? "inset 0 0 0 1px " + C.accentLine : "none", color: active ? C.text : C.muted, fontWeight: active ? 600 : 400, whiteSpace: "nowrap" },
-        }, label);
-      };
+      var selectedPresetLabels = presets.map(function (id) { return presetLabel(id); }).filter(Boolean);
+      var pillText = enabled
+        ? t("已接管") + (scopePreset && selectedPresetLabels.length > 0 ? " · " + selectedPresetLabels.join(" / ") : "")
+        : t("已停用");
+      var dirtyText = status.saved ? t("已保存，下次判定生效")
+        : pendingCount > 0 ? t("● {n} 项未保存", { n: String(pendingCount) }) : t("已保存");
+      var dirtyClass = status.saved ? " ok" : pendingCount > 0 ? " warn" : "";
 
-      var subTitleStyle = { fontSize: 13, fontWeight: 600, color: C.text };
-      var segRowStyle = { display: "flex", gap: 4, flexWrap: "wrap", padding: 3, border: "1px solid " + C.line, borderRadius: 8, background: "transparent", width: "fit-content", maxWidth: "100%", marginTop: 8 };
-      var segButtonStyle = function (active, disabled) {
-        return {
-          display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px",
-          border: 0, borderRadius: 6, background: active ? C.accentSoft : "transparent",
-          boxShadow: active ? "inset 0 0 0 1px " + C.accentLine : "none",
-          color: active ? C.text : C.muted, cursor: disabled ? "not-allowed" : "pointer",
-          font: "inherit", fontSize: 12.5, fontWeight: active ? 600 : 400, whiteSpace: "nowrap",
-        };
-      };
-      var offBadgeStyle = { marginLeft: 6, fontSize: 10.5, color: C.muted, background: "rgba(127,133,140,.14)", border: "1px solid " + C.line, borderRadius: 999, padding: "0 6px", lineHeight: "16px", fontWeight: 400 };
-      var pendingStyle = { marginLeft: 8, fontSize: 11.5, fontWeight: 400, color: C.error };
-
-      return h("div", { className: "dac-section", style: { display: "flex", flexDirection: "column", paddingBottom: 12 } },
-
-        h("div", { style: rowStyle },
-          h("div", null,
-            h("div", { style: labelStyle }, t("启用插件"), pendingTag(pending.enabled), !enabled ? h("span", { style: offBadgeStyle }, t("已停用")) : null),
-            h("div", { style: subStyle }, enabled
-              ? t("达到触发点后，等 agent 空闲时把历史折叠成一份摘要；压缩由本插件接管。")
-              : t("关闭后压缩交回 DSH 原生实现：按原生阈值自动折叠，也可继续用 /compact 手动压缩。"))
-          ),
-          h(ToggleSwitch, {
-            checked: enabled,
-            label: t("启用插件"),
-            onChange: function (value) { patch({ enabled: value }); },
-          })
-        ),
-
-        h("div", { style: rowStyle },
-          h("div", null,
-            h("div", { style: labelStyle }, t("生效范围"), pendingTag(pending.scope)),
-            h("div", { style: subStyle }, scopePreset ? t("只有勾选的预设由插件压缩，其余预设保持 DSH 自带行为") : t("所有能被本插件接入的预设都由插件压缩，共用这份设置"))
-          ),
-          h("div", { style: { display: "inline-flex", flex: "0 0 auto", border: "1px solid " + C.line, borderRadius: 8, overflow: "hidden" } },
-            seg(!scopePreset, t("全局"), function () { patch({ scope: "global" }); }),
-            seg(scopePreset, t("预设"), function () { patch({ scope: "preset" }); })
-          )
-        ),
-        scopePreset ? h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid " + C.line } },
-          takeable.length === 0
-            ? h("span", { style: subStyle }, scope.loading
+      /* ---------- 接管 ---------- */
+      var scopeSeg = h("span", { className: "dac-seg", role: "group", "aria-label": t("生效范围") },
+        h("button", { type: "button", className: !scopePreset ? "on" : "", "aria-pressed": !scopePreset, onClick: function () { patch({ scope: "global" }); } }, t("全局")),
+        h("button", { type: "button", className: scopePreset ? "on" : "", "aria-pressed": scopePreset, onClick: function () { patch({ scope: "preset" }); } }, t("预设"))
+      );
+      var chipsBlock = null;
+      if (scopePreset) {
+        if (takeable.length === 0) {
+          chipsBlock = h("div", { className: "dac-hint", style: { marginTop: 6 } },
+            scope.loading
               ? t("正在向 DSH 读取预设名单…")
               : scope.error || (scope.value && scope.value.reason)
                 ? t("读取预设名单失败：") + (scope.error || scope.value.reason) + t("。重新打开本页会再读一次。")
-                : t("本插件还没接入任何预设。重启一次 DSH 会重新接入；仍未出现预设名单说明 DSH 没有返回预设。"))
-            : takeable.map(function (p) {
-                var on = presets.indexOf(p.id) >= 0;
-                return h("button", {
-                  key: p.id, type: "button", onClick: function () { setPreset(p.id); },
-                  style: { fontSize: 12, padding: "5px 11px", borderRadius: 999, cursor: "pointer", font: "inherit", border: "1px solid " + (on ? C.accentLine : C.line), background: on ? C.accentSoft : "transparent", color: on ? C.text : C.muted },
-                }, presetLabel(p.id));
-              })
-        ) : null,
+                : t("本插件还没接入任何预设。重启一次 DSH 会重新接入；仍未出现预设名单说明 DSH 没有返回预设。"));
+        } else {
+          chipsBlock = h("div", { className: "dac-chips" },
+            takeable.map(function (p) {
+              var on = presets.indexOf(p.id) >= 0;
+              return h("button", {
+                key: p.id, type: "button", className: "dac-chip" + (on ? " on" : ""), "aria-pressed": on,
+                onClick: function () { setPreset(p.id); },
+              }, presetLabel(p.id));
+            })
+          );
+        }
+      }
+      var takeoverBlock = h("section", { className: "dac-blk" },
+        h("h3", null, t("接管")),
+        h("div", { className: "dac-line" },
+          h("span", { className: "dac-lb" }, t("启用插件")), h("span", { className: "dac-grow" }),
+          h(ToggleSwitch, { checked: enabled, label: t("启用插件"), onChange: function (value) { patch({ enabled: value }); } })
+        ),
+        h("div", { className: "dac-line" },
+          h("span", { className: "dac-lb" }, t("生效范围")), h("span", { className: "dac-grow" }), scopeSeg
+        ),
+        chipsBlock
+      );
 
-        h("div", { style: { padding: "12px 0", borderBottom: "1px solid " + C.line } },
-          h("div", { style: labelStyle }, t("压缩显示方式")),
+      /* ---------- 触发 ---------- */
+      var tabButtons = [h("button", {
+        key: "default", type: "button", role: "tab", "aria-selected": activeKey === "default",
+        className: "dac-wtab" + (activeKey === "default" ? " on" : ""),
+        title: t("默认（1M）档：未单独设置的窗口长度都继承这里（初始按 1M 起算）"),
+        onClick: function () { setWinTab("default"); },
+      }, t("默认（1M）"))];
+      winList.forEach(function (w) {
+        var key = String(w.tokens);
+        var names = w.models.map(function (m) { return m && m.name ? m.name : ""; }).filter(Boolean);
+        var title = windowLabel(w.tokens) + " · " + fmt(w.tokens) + " tokens" + (names.length > 0 ? " · " + names.join(", ") : "");
+        tabButtons.push(h("button", {
+          key: key, type: "button", role: "tab", "aria-selected": activeKey === key,
+          className: "dac-wtab" + (activeKey === key ? " on" : "") + (overrides[key] !== undefined ? " has-ov" : ""),
+          title: title,
+          onClick: function () { setWinTab(key); },
+        }, windowLabel(w.tokens), w.models.length > 0 ? h("i", null, String(w.models.length)) : null));
+      });
+      var stateLine = activeKey === "default"
+        ? [h("span", { key: "s", className: "dac-tstate" }, t("默认档 · 未单独设置的窗口自动继承"))]
+        : overriding
+          ? [
+            h("span", { key: "s", className: "dac-tstate ov" }, t("已单独设置")),
+            h("button", { key: "r", type: "button", className: "dac-link", onClick: inheritActiveWindow }, t("恢复继承默认（1M）")),
+          ]
+          : [h("span", { key: "s", className: "dac-tstate" }, t("继承默认（1M）"))];
 
-          h("div", { style: { marginTop: 11, paddingLeft: 15, borderLeft: "2px solid " + C.line } },
-
-            h("div", null,
-              h("div", { style: subTitleStyle }, t("压缩中样式"), pendingTag(pending.display)),
-              h("div", { style: segRowStyle },
-                DISPLAY_OPTIONS.map(function (option) {
-                  var on = themeStyle === option.id;
-                  return h("button", {
-                    key: option.id, type: "button",
-                    onClick: function () { patch({ displayStyle: option.id }); },
-                    "aria-pressed": on ? "true" : "false",
-                    style: segButtonStyle(on),
-                  }, h("span", { className: "dsh-handoff-opt dsh-handoff-opt-" + option.id, "aria-hidden": "true" }), t(option.label));
-                })
-              ),
-              h(ThemePreview, { theme: themeStyle })
-            ),
-
-            h("div", { style: { marginTop: 18 } },
-              h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 } },
-                h("div", { style: subTitleStyle }, t("压缩时间线"), pendingTag(pending.timeline || pending.position || pending.style)),
-                h(ToggleSwitch, {
-                  checked: tlEnabled,
-                  label: t("压缩时间线"),
-                  onChange: function (value) { patch({ timelineEnabled: value }); },
-                })
-              ),
-              h("div", { style: { display: "flex", alignItems: "center", gap: 12, marginTop: 11, flexWrap: "wrap", opacity: tlEnabled ? 1 : 0.4 } },
-                h("span", { style: { fontSize: 12, color: C.muted, width: 60, flex: "0 0 auto" } }, t("显示位置")),
-                h("div", { style: { display: "inline-flex", flex: "0 0 auto", border: "1px solid " + C.line, borderRadius: 8, overflow: "hidden" } },
-                  [["chat", t("对话区域")], ["tab", t("压缩页签")]].map(function (opt) {
-                    var on = tlPosition === opt[0];
-                    return h("button", {
-                      key: opt[0], type: "button",
-                      disabled: !tlEnabled,
-                      "aria-pressed": on ? "true" : "false",
-                      onClick: function () { if (tlEnabled) patch({ timelinePosition: opt[0] }); },
-                      style: segButtonStyle(on, !tlEnabled),
-                    }, opt[1]);
-                  })
-                ),
-                h("span", { style: { fontSize: 11.5, color: C.faint } }, t("在「轨迹」之后追加「压缩」页签，不占固定位置"))
-              ),
-              h("div", { style: { marginTop: 12, opacity: tlEnabled ? 1 : 0.4 } },
-                h("div", { style: { display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6, fontSize: 11, color: C.faint } },
-                  t("时间线样式")),
-                h("div", { style: segRowStyle },
-                  TIMELINE_STYLE_OPTIONS.map(function (option) {
-                    var on = tlStyle === option.id;
-                    return h("button", {
-                      key: option.id, type: "button",
-                      disabled: !tlEnabled,
-                      onClick: function () { if (tlEnabled) patch({ timelineStyle: option.id }); },
-                      "aria-pressed": on ? "true" : "false",
-                      style: segButtonStyle(on, !tlEnabled),
-                    }, t(option.label));
-                  })
-                ),
-                h(TimelineStylePreview, { style: tlStyle })
-              )
-            )
+      var triggerBlock = h("section", { className: "dac-blk" },
+        h("h3", null, t("触发")),
+        h("div", { className: "dac-wtabs", role: "tablist", "aria-label": t("触发") }, tabButtons),
+        h("div", { className: "dac-trigstate" }, stateLine),
+        h("div", { className: "dac-line" },
+          h("span", { className: "dac-lb" }, t("压缩触发点")),
+          h("input", {
+            type: "range", min: 1, max: 100, step: 1, value: activeRatio, className: "dac-rg", "aria-label": t("压缩触发点"),
+            onChange: function (e) { setRatioPercent(e.target.value); },
+          }),
+          h("span", { className: "dac-numwrap" },
+            h("input", {
+              type: "text", inputMode: "numeric", value: String(activeRatio), "aria-label": t("压缩触发点百分比"),
+              onChange: function (e) { if (e.target.value !== "") setRatioPercent(e.target.value); },
+            }),
+            h("i", null, "%")
           )
         ),
-
-        h("div", { style: { padding: "12px 0", borderBottom: "1px solid " + C.line } },
-          h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 } },
-            h("div", { style: { flex: "1 1 auto", minWidth: 0 } },
-              h("div", { style: labelStyle }, t("任务中途压缩"), pendingTag(pending.midTask || pending.midTrigger)),
-              h("div", { style: subStyle }, midEnabled
-                ? t("每一步开始前测一次余量；低于触发余量就先折叠历史，再继续当前任务。")
-                : t("默认关闭：只在任务结束后压缩。开启后每一步开始前测一次余量，不足就先压缩再继续。"))
-            ),
-            h(ToggleSwitch, {
-              checked: midEnabled,
-              label: t("任务中途压缩"),
-              onChange: function (value) { patch({ midTaskEnabled: value }); },
-            })
-          ),
-          midEnabled ? h("div", { style: { marginTop: 11 } },
-            h("div", { style: { display: "flex", alignItems: "baseline", justifyContent: "space-between", fontSize: 11, color: C.muted, marginBottom: 6 } },
-              h("span", null, t("示例窗口 {tokens} tokens", { tokens: fmt(EXAMPLE_WINDOW) })),
-              h("span", { style: { color: C.warn, fontWeight: 600 } }, t("触发线 · 已用 {tokens}", { tokens: fmt(midUsed) }))
-            ),
-            h("div", { style: { position: "relative", display: "flex", height: 24, border: "1px solid " + C.line, borderRadius: 7, overflow: "hidden", background: C.field } },
-              h("div", { style: { width: Math.max(0, midUsedPct - midTailPct).toFixed(2) + "%", background: "linear-gradient(90deg, rgba(76,141,255,.20), rgba(76,141,255,.44))", borderRight: "1px solid " + C.accentLine } }),
-              h("div", { style: { width: midTailPct.toFixed(2) + "%", background: "repeating-linear-gradient(135deg, rgba(127,133,140,.22) 0 4px, transparent 4px 9px)" } }),
-              h("div", { style: { flex: "1 1 auto" } }),
-              h("div", { style: { position: "absolute", top: -3, bottom: -3, left: midUsedPct.toFixed(2) + "%", width: 2, background: C.warn, borderRadius: 1 } })
-            ),
-            h("div", { style: { display: "flex", gap: 14, flexWrap: "wrap", marginTop: 8, fontSize: 10.5, color: C.faint } },
-              h("span", null, t("已用 {tokens}", { tokens: fmt(midUsed) })),
-              h("span", null, t("逐字保留尾部 ≈ {tokens}", { tokens: fmt(Math.round((EXAMPLE_WINDOW - EXAMPLE_RESERVED) * 0.16)) })),
-              h("span", null, t("触发余量 {tokens}", { tokens: fmt(midValue) })),
-              h("span", null, t("窗口 {tokens}", { tokens: fmt(EXAMPLE_WINDOW) }))
-            ),
-            h("div", { style: { display: "flex", alignItems: "center", gap: 12, marginTop: 10 } },
-              h("input", {
-                type: "range",
-                min: MID_TASK_MIN_TRIGGER,
-                max: MID_TASK_EXAMPLE_MAX,
-                step: 1000,
-                value: midValue,
-                "aria-label": t("任务中途压缩触发余量"),
-                style: { flex: "1 1 auto", maxWidth: 340, accentColor: C.accent },
-                onChange: function (e) { patch({ midTaskTriggerTokens: Number(e.target.value) }); },
-              }),
-              h("span", { style: { fontSize: 12.5, color: C.text, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" } },
-                fmt(midValue),
-                h("span", { style: { color: C.faint, marginLeft: 4, fontSize: 11 } }, "tokens")
-              )
-            ),
-            h("div", { style: { display: "flex", justifyContent: "space-between", maxWidth: 420, fontSize: 10.5, color: C.faint, marginTop: 2 } },
-              h("span", null, t("20,000 最低")),
-              h("span", null, t("{tokens} 窗口一半", { tokens: fmt(MID_TASK_EXAMPLE_MAX) }))
-            )
-          ) : h("div", { style: { marginTop: 10, padding: "8px 10px", borderRadius: 8, background: "rgba(210,153,34,.12)", border: "1px solid rgba(210,153,34,.34)", fontSize: 11.5, color: C.muted, lineHeight: 1.65 } },
-            t("只等任务结束再压缩，就可能出现「最后一轮几乎用尽窗口、写摘要反而没有余量」的情况；开启本项可把压缩提前到两步之间。"))
+        h("div", { className: "dac-readout" }, budgetLine),
+        h("div", { className: "dac-line", style: { marginTop: 7 } },
+          h(ToggleSwitch, { checked: midEnabled, label: t("任务中途压缩"), onChange: function (value) { patch({ midTaskEnabled: value }); } }),
+          h("span", { className: "dac-lb" }, t("任务中途")),
+          h("span", { className: "dac-grow" }),
+          h("input", {
+            type: "range", min: MID_TASK_MIN_TRIGGER, max: WINDOW_MID_MAX, step: 1000, value: activeMid, className: "dac-rg",
+            "aria-label": t("任务中途压缩触发余量"),
+            onChange: function (e) { setMidTokens(e.target.value); },
+          }),
+          h("span", { className: "dac-val" }, fmt(activeMid))
         ),
+        h("div", { className: "dac-ruler", "aria-hidden": "true" },
+          h("i", { className: "used", style: { width: usedPct.toFixed(2) + "%" } }),
+          h("i", { className: "tail", style: { width: tailPct.toFixed(2) + "%" } }),
+          h("i", { className: "eff", style: { left: effPct.toFixed(2) + "%" } }),
+          h("i", { className: "mid", style: { left: usedPct.toFixed(2) + "%" } })
+        ),
+        h("div", { className: "dac-legend" },
+          h("span", null, h("i", { className: "lg-used" }), t("已用 {tokens}", { tokens: compactTokens(midUsed) })),
+          h("span", null, h("i", { className: "lg-eff" }), t("触发点 {tokens}", { tokens: compactTokens(eff) })),
+          h("span", null, h("i", { className: "lg-tail" }), t("保留尾 ≈ {tokens}", { tokens: compactTokens(tail) })),
+          h("span", null, h("i", { className: "lg-mid" }), t("中途线 {tokens}", { tokens: compactTokens(activeWindow - midUsed) }))
+        )
+      );
 
-        h("div", { style: rowStyle },
-          h("div", null,
-            h("div", { style: labelStyle }, t("压缩失败提示"), pendingTag(pending.hint))
+      /* ---------- 摘要 ---------- */
+      var summaryBlock = h("section", { className: "dac-blk" },
+        h("h3", null, t("摘要")),
+        h("div", { className: "dac-line" },
+          h("span", { className: "dac-lb" }, t("摘要上限")), h("span", { className: "dac-grow" }),
+          h("span", { className: "dac-numwrap wide" + (capError !== "" ? " bad" : "") },
+            h("input", {
+              type: "text", inputMode: "numeric", value: capText, "aria-label": t("摘要上限 tokens"),
+              onChange: function (e) { setCapDraft(e.target.value); },
+            }),
+            h("i", null, "tokens")
           ),
-          h(ToggleSwitch, {
-            checked: hintOn,
-            label: t("压缩失败提示"),
-            onChange: function (value) { patch({ suppressFailureHint: !value }); },
+          h("button", { type: "button", className: "dac-link", onClick: function () { setCapDraft(String(capDefault)); } }, t("恢复默认"))
+        ),
+        capError !== "" ? h("div", { className: "dac-err" }, capError) : null,
+        h("div", { className: "dac-line", style: { marginTop: 7 } },
+          h("span", { className: "dac-lb" }, t("摘要模板")), h("span", { className: "dac-grow" }),
+          h("button", { type: "button", className: "dac-mini", onClick: function () { open("file"); } }, t("打开文件")),
+          h("button", { type: "button", className: "dac-mini", onClick: function () { open("folder"); } }, t("所在文件夹"))
+        ),
+        h("div", { className: "dac-line", style: { marginTop: 5 } },
+          h("span", { className: "dac-field", style: { flex: "1 1 auto" } },
+            h("input", {
+              type: "text", value: template, placeholder: defaultTemplate, "aria-label": t("模板文件路径"),
+              onChange: function (e) { patch({ templateFile: e.target.value }); },
+            })
+          )
+        )
+      );
+
+      var leftCol = h("div", { className: "dac-col" }, takeoverBlock, triggerBlock, summaryBlock);
+
+      /* ---------- 显示（压缩中样式 + 压缩时间线） ---------- */
+      var displayBlock = h("section", { className: "dac-blk" },
+        h("h3", null, t("显示"), h("span", { className: "dac-sub" }, " · " + t("压缩中样式") + " + " + t("压缩时间线"))),
+        h("div", { className: "dac-seg full dac-opt", role: "group", "aria-label": t("压缩中样式") },
+          DISPLAY_OPTIONS.map(function (option) {
+            var on = themeStyle === option.id;
+            return h("button", {
+              key: option.id, type: "button", "aria-pressed": on ? "true" : "false",
+              className: on ? "on" : "",
+              onClick: function () { patch({ displayStyle: option.id }); },
+            }, t(option.label));
           })
         ),
-
-        h("div", { style: rowStyle },
-          h("div", null,
-            h("div", { style: labelStyle }, t("压缩触发点"), pendingTag(pending.ratio)),
-            h("div", { style: subStyle }, t("上下文占用达到这个比例后，等当前这轮回答结束再压缩"))
-          ),
-          h("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
-            h("input", {
-              type: "range", min: 0, max: 100, step: 1, value: ratio, "aria-label": t("压缩触发点"),
-              style: { width: 220, accentColor: C.accent },
-              onChange: function (e) { patch({ thresholdRatio: snapPercent(e.target.value) / 100 }); },
-            }),
-            h("div", { style: { display: "flex", alignItems: "center", border: "1px solid " + C.line, borderRadius: 8, background: C.field, height: 32, overflow: "hidden" } },
-              h("input", {
-                type: "number", min: 0, max: 100, value: ratio, "aria-label": t("压缩触发点百分比"),
-                style: { width: 52, height: 30, border: 0, background: "transparent", color: C.text, textAlign: "right", padding: "0 4px 0 10px", fontSize: 13, outline: "none" },
-                onChange: function (e) {
-                  var raw = e.target.value;
-                  if (raw === "") return;
-                  patch({ thresholdRatio: clampPercent(raw) / 100 });
-                },
-              }),
-              h("span", { style: { color: C.muted, fontSize: 12, padding: "0 9px 0 2px" } }, "%")
+        h("div", { className: "dac-mock" }, h(ThemePreview, { theme: themeStyle })),
+        h("div", { className: "dac-line", style: { marginTop: 12 } },
+          h("span", { className: "dac-lb" }, t("压缩时间线")), h("span", { className: "dac-grow" }),
+          h(ToggleSwitch, { checked: tlEnabled, label: t("压缩时间线"), onChange: function (value) { patch({ timelineEnabled: value }); } })
+        ),
+        h("div", { style: { opacity: tlEnabled ? 1 : 0.42, marginTop: 6 } },
+          h("div", { style: { display: "flex", flexDirection: "column", gap: 5 } },
+            h("span", { className: "dac-seg", role: "group", "aria-label": t("显示位置"), style: { alignSelf: "flex-start" } },
+              [["chat", t("对话区域")], ["tab", t("压缩页签")]].map(function (opt) {
+                var on = tlPosition === opt[0];
+                return h("button", {
+                  key: opt[0], type: "button", disabled: !tlEnabled, "aria-pressed": on ? "true" : "false",
+                  className: on ? "on" : "",
+                  onClick: function () { if (tlEnabled) patch({ timelinePosition: opt[0] }); },
+                }, opt[1]);
+              })
+            ),
+            h("span", { className: "dac-seg full tlopt", role: "group", "aria-label": t("时间线样式") },
+              TIMELINE_STYLE_OPTIONS.map(function (option) {
+                var on = tlStyle === option.id;
+                return h("button", {
+                  key: option.id, type: "button", disabled: !tlEnabled, "aria-pressed": on ? "true" : "false",
+                  className: on ? "on" : "",
+                  onClick: function () { if (tlEnabled) patch({ timelineStyle: option.id }); },
+                }, t(option.label));
+              })
             )
+          ),
+          h("div", { className: "dac-tlbox" },
+            tlPosition === "tab"
+              ? h(CompactionTabPreview, { style: tlStyle })
+              : h(TimelineStylePreview, { style: tlStyle, compact: true })
+          )
+        )
+      );
+      var rightCol = h("div", { className: "dac-col" }, displayBlock);
+
+      var footer = h("footer", { className: "dac-foot" },
+        h("span", { className: "dac-fb-hint" }, t("遇到问题或有建议？")),
+        h("a", {
+          className: "dac-fb-btn",
+          href: "https://github.com/1010231693/dsh-auto-compaction/issues/new",
+          target: "_blank", rel: "noopener noreferrer",
+          "aria-label": t("意见反馈：在 GitHub 新建 issue"),
+        },
+          h("svg", { className: "gh", viewBox: "0 0 16 16", "aria-hidden": "true" },
+            h("path", { d: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.09-.23.2-.47.4-.63-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.64 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" })
+          ),
+          h("span", null, t("意见反馈")),
+          h("svg", { className: "arr", viewBox: "0 0 12 12", "aria-hidden": "true" }, h("path", { d: "M3.2 8.8L8.8 3.2M4.4 3.2h4.4v4.4" }))
+        )
+      );
+
+      var statusLine = status.error
+        ? h("div", { className: "dac-msg", style: { color: C.error } }, status.error)
+        : status.note
+          ? h("div", { className: "dac-msg", style: { color: C.ok } }, status.note)
+          : null;
+
+      return h("div", { className: "dac-section dac" },
+        h("div", { className: "dac-top" },
+          h("h2", { className: "dac-title" }, t("会话压缩")),
+          h("span", { className: "dac-pill " + (enabled ? "ok" : "off") }, pillText),
+          h("span", { className: "dac-actions" },
+            h("span", { className: "dac-dirty" + dirtyClass }, dirtyText),
+            h("button", { type: "button", className: "dac-btn", disabled: pendingCount === 0 || status.saving, onClick: discard }, t("撤销改动")),
+            h("button", { type: "button", className: "dac-btn primary", disabled: !canSave, onClick: save }, status.saving ? t("保存中…") : t("保存"))
           )
         ),
-        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "10px 0", borderBottom: "1px solid " + C.line } },
-          h("div", { style: subStyle },
-            t("示例：窗口 250K、主回复预留 20K、安全余量 10K → 可用预算 {budget}；{ratio}% ≈ {tokens} tokens", { budget: fmt(budget), ratio: ratio, tokens: fmt(eff) }) +
-            (capped ? t("（已封顶，再往上不会更晚触发）") : t("（距输入上限余 {tokens}）", { tokens: fmt(budget - eff) }))
-          ),
-          h("div", { style: { fontSize: 20, fontWeight: 700, color: C.text, fontVariantNumeric: "tabular-nums" } }, ratio + "%")
-        ),
-
-        h("div", { style: { padding: "14px 0", borderBottom: "1px solid " + C.line } },
-          h("div", { style: labelStyle }, t("摘要上限"), pendingTag(pending.cap)),
-          h("div", { style: Object.assign({}, subStyle, { marginTop: 6, marginBottom: 10 }) },
-            t("单次摘要生成的输出上限，默认 {tokens} tokens；最低 8,192，留空恢复默认。写到上限后会自动续写或重写，各自独立预算。", { tokens: fmt(capDefault) })),
-          h("div", { style: { display: "flex", alignItems: "center", gap: 10 } },
-            h("div", { style: { display: "flex", alignItems: "center", border: "1px solid " + (capError ? C.error : C.line), borderRadius: 8, background: C.field, height: 34, overflow: "hidden", width: 190 } },
-              h("input", {
-                type: "text", inputMode: "numeric", value: capText, "aria-label": t("摘要上限 tokens"),
-                onChange: function (e) { setCapDraft(e.target.value); },
-                style: { flex: 1, minWidth: 0, border: 0, background: "transparent", color: C.text, padding: "0 10px", fontSize: 13.5, outline: "none", fontFamily: "ui-monospace,Consolas,monospace" },
-              }),
-              h("span", { style: { color: C.muted, fontSize: 12, padding: "0 9px 0 2px" } }, "tokens")
-            ),
-            h("button", { type: "button", style: btnBase, onClick: function () { setCapDraft(String(capDefault)); } }, t("恢复默认"))
-          ),
-          h("div", { style: { marginTop: 8, fontSize: 11.5, lineHeight: 1.6, color: capError ? C.error : capTrim === "" ? C.muted : C.ok } }, capMessage)
-        ),
-
-        h("div", { style: { paddingTop: 14 } },
-          h("div", { style: labelStyle }, t("摘要模板"), pendingTag(pending.template)),
-          h("div", { style: Object.assign({}, subStyle, { marginBottom: 8 }) }, t("压缩时让模型按这份模板写摘要；每次压缩时读取，改完不用重启。此插件模板完全基于 DSH 原生压缩模板的中文翻译版，若需要撤销自己的修改，只需要从磁盘删除该模板文件，然后重启 DSH，模板会自动重建。")),
-          h("div", { style: { display: "flex", alignItems: "center", gap: 8, background: C.field, border: "1px solid " + C.line, borderRadius: 8, padding: "7px 10px" } },
-            h("input", {
-              value: template, placeholder: defaultTemplate, "aria-label": t("模板文件路径"),
-              onChange: function (e) { patch({ templateFile: e.target.value }); },
-              style: { flex: 1, border: 0, background: "transparent", color: C.text, fontFamily: "ui-monospace,Consolas,monospace", fontSize: 12, outline: "none" },
-            }),
-            h("button", { type: "button", style: btnBase, onClick: function () { open("file"); } }, t("打开文件")),
-            h("button", { type: "button", style: btnBase, onClick: function () { open("folder"); } }, t("所在文件夹"))
-          ),
-          h("div", { style: { marginTop: 8, fontSize: 11.5, color: C.faint, lineHeight: 1.6 } },
-            t("留空按界面语言使用默认路径（中文 template.md、英文 template.en.md）；文件不存在时引擎会按内置模板生成一份。"))
-        ),
-
-        h("div", { style: { marginTop: 14, background: C.panel, border: "1px solid " + C.line, borderRadius: 10, padding: "14px 16px" } },
-          h("div", { style: { fontSize: 12.5, fontWeight: 600, color: C.text, marginBottom: 8 } }, t("它是怎么压缩的")),
-          h("ol", { style: { margin: 0, paddingLeft: 18, color: C.muted, fontSize: 12.5, lineHeight: 1.85 } },
-            h("li", null, t("到点后不立即动手，等 agent 结束当前回合。")),
-            h("li", null, t("写摘要时会复用会话已算过的上下文（命中缓存），不重新全量计算历史。")),
-            h("li", null, t("只替换最旧的这一段历史，换成一条摘要；最近约 16% 窗口的原文逐字留着，切点也不会把工具调用和它的结果拆开。")),
-            h("li", null, t("下一轮 = 系统提示词 + 工具定义 + 这条摘要 + 那段逐字保留的最近消息；旧消息仍在会话日志里，可用回滚功能恢复。"))
-          ),
-          h("div", { style: { marginTop: 8, fontSize: 11.5, color: C.faint } }, t("手动压缩：会话里发送 /compact 可随时折叠一次，不受这个比例限制。"))
-        ),
-
-        h("div", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 14 } },
-          h("button", { type: "button", style: dirty && capError === "" ? btnPrimary : Object.assign({}, btnBase, { opacity: 0.55 }), onClick: dirty && capError === "" ? save : undefined }, status.saving ? t("保存中…") : t("保存")),
-          h("button", { type: "button", style: btnBase, onClick: discard }, t("撤销改动")),
-          status.note ? h("span", { style: { fontSize: 12, color: C.ok } }, status.note) : status.saved ? h("span", { style: { fontSize: 12, color: C.ok } }, t("已保存，下次判定生效")) : null,
-          status.error ? h("span", { style: { fontSize: 12, color: C.error } }, status.error) : null
-        )
+        statusLine,
+        h("div", { className: "dac-cols" }, leftCol, rightCol),
+        footer
       );
     }
 

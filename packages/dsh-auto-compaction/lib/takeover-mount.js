@@ -15,7 +15,7 @@
  * blocks startup.
  */
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const requireFromHere = createRequire(import.meta.url);
@@ -45,69 +45,6 @@ async function loadGenerator() {
     } catch { /* try the next location */ }
   }
   return undefined;
-}
-
-/** The profile manifest DSH composes its layers from. */
-export function profileManifest() {
-  const override = process.env.DSH_PROFILE_MANIFEST;
-  if (typeof override === "string" && override.trim().length > 0) return override.trim();
-  const appData = process.env.APP_DATA
-    ?? join(process.env.SystemDrive ?? "C:", "Users", process.env.USERNAME ?? process.env.USER ?? "", "AppData", "Roaming");
-  return join(appData, "dsh-desktop", "harness", "profiles", "web", "package.json");
-}
-
-/**
- * Keep this package's patch layer behind every preset declaration.
- *
- * Layer order is the order of `dsh.profile.bundles`, and a takeover row is an
- * update of a preset row that has to exist by the time our layer applies:
- * presets declared by a later layer would leave our row with nothing to point
- * at, silently. DSH's own presets come early, but a preset installed from the
- * market or written by the user can come after us, so the entry belongs last.
- *
- * The desktop market appends newly installed bundles to the end, so this is a
- * no-op for a fresh install; it matters when another plugin is installed after
- * us. Verified on this machine: without the entry 4 of 6 presets mounted, with
- * it at the end all 6 did.
- *
- * Text surgery rather than a JSON rewrite, because this file is the user's and
- * the market rewrites it too.
- */
-export function ensureBundleLayer(text, name = "dsh-auto-compaction") {
-  if (typeof text !== "string" || text.length === 0) return { text, changed: false, reason: "manifest unreadable" };
-  const start = text.indexOf("\"bundles\"");
-  const open = start < 0 ? -1 : text.indexOf("[", start);
-  const close = open < 0 ? -1 : text.indexOf("]", open);
-  if (close < 0) return { text, changed: false, reason: "no dsh.profile.bundles array" };
-  const body = text.slice(open + 1, close);
-  const entries = [...body.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  if (entries.length > 0 && entries[entries.length - 1] === name) return { text, changed: false, reason: "" };
-
-  const kept = entries.filter((entry) => entry !== name);
-  const rebuilt = kept.length === 0 ? `["${name}"]` : `[\n${kept.concat([name]).map((entry) => `      "${entry}"`).join(",\n")}\n    ]`;
-  return { text: text.slice(0, open) + rebuilt + text.slice(close + 1), changed: true, reason: "" };
-}
-
-/** Apply the layer rule to the profile manifest, writing only on change. */
-export function ensureBundleLayerFile() {
-  const file = profileManifest();
-  let text = "";
-  try {
-    text = readFileSync(file, "utf8");
-  } catch (error) {
-    return { ok: false, file, reason: `manifest missing: ${error instanceof Error ? error.message : String(error)}` };
-  }
-  const result = ensureBundleLayer(text);
-  if (!result.changed) return { ok: true, file, changed: false, reason: result.reason };
-  try {
-    JSON.parse(result.text);
-  } catch (error) {
-    return { ok: false, file, reason: `refusing to write invalid JSON: ${error.message}` };
-  }
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, result.text, "utf8");
-  renameSync(tmp, file);
-  return { ok: true, file, changed: true };
 }
 
 /**
@@ -245,9 +182,6 @@ export async function mountTakeover(ctx) {
   const brokenPresetIds = presets.filter((preset) => typeof preset.broken === "string" && preset.broken.length > 0).map((preset) => preset.id);
   const healthyPresets = presets.filter((preset) => !brokenPresetIds.includes(preset.id));
   const engineName = process.env.DSH_HANDOFF_ENGINE_NAME ?? "dsh-auto-compaction-engine";
-  const layer = ensureBundleLayerFile();
-  if (layer.changed) ctx.logger?.info?.(`[handoff-ui] bundle layer moved to the end of dsh.profile.bundles`);
-  else if (layer.reason) ctx.logger?.warn?.(`[handoff-ui] bundle layer left as is: ${layer.reason}`);
   const rows = generator.takeoverRows(healthyPresets, { engineName });
   const taken = rows.map((row) => String(row.id).replace(/^preset-/, ""));
   const skipped = presets.map((preset) => preset.id).filter((id) => !taken.includes(id));
