@@ -4411,8 +4411,9 @@ window.__ModuleLoader__.load({
 
       /* Window tabs: only windows some connected model currently exposes. Saved
        * overrides for windows that no model has anymore are stale and must not
-       * linger as tabs; keep them only while the live query failed or was
-       * partial (some provider could not be inspected). */
+       * linger as tabs; keep them only while the live query itself failed and
+       * returned no window list at all. A partial provider failure still shows
+       * just the live windows; dormant overrides stay in settings untouched. */
       var liveWindows = windowsData.value && Array.isArray(windowsData.value.windows) ? windowsData.value.windows : null;
       var windowsFailed = windowsData.error !== "" || (liveWindows === null && windowsData.loading !== true);
       var windowsPartial = liveWindows !== null && Array.isArray(windowsData.value.failures) && windowsData.value.failures.length > 0;
@@ -4426,7 +4427,7 @@ window.__ModuleLoader__.load({
         seenWin[key] = true;
         winList.push({ tokens: tokens, models: Array.isArray(w.models) ? w.models : [], live: true });
       });
-      if (liveWindows === null ? windowsFailed : windowsPartial) {
+      if (liveWindows === null && windowsFailed) {
         Object.keys(overrides).forEach(function (key) {
           if (seenWin[key] || !/^\d+$/.test(key)) return;
           var tokens = Number(key);
