@@ -23,9 +23,9 @@
 
 ## Changelog
 
+- **0.7.1**: fixes startup only detecting some agent presets (for example seeing a custom preset but none of the built-in ones); the preset scope list now shows every preset DSH reports.
 - **0.7.0**: redesigned settings page with per-context-window compaction tiers; entering the page always refreshes the tiers against connected models so retired windows (such as a temporary 80K tier after restoring 800K) no longer linger, and all five timeline styles now apply to the Compaction tab.
 - **0.6.7**: fixes built-in presets getting stuck behind the takeover block after a DSH upgrade; the block now rebuilds from the current DSH preset declarations.
-- **0.6.6**: adapted to DSH 0.3.x and fixed the settings page failing to open.
 
 ## Trigger formula
 
