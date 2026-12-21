@@ -20,6 +20,37 @@ import { dirname, join } from "node:path";
 
 const requireFromHere = createRequire(import.meta.url);
 
+/** How long to wait for DSH's loader tree to finish mounting before reading the roster. */
+const SETTLE_TIMEOUT_MS = 20000;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Resolve after `promise` settles or after `ms`, whichever comes first. */
+function settlesWithin(promise, ms) {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(false), ms);
+    if (typeof timer?.unref === "function") timer.unref();
+  });
+  return Promise.race([
+    Promise.resolve(promise).then(() => true, () => false),
+    timeout,
+  ]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Read a service without the inject requirement, surviving a guarded proxy.
+ * `strict` follows Cordis: true only returns implementations whose providing
+ * fiber is active, false also exposes one that is still activating.
+ */
+function readService(ctx, name, strict = true) {
+  try {
+    return typeof ctx?.get === "function" ? ctx.get(name, strict) ?? undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The patch file this package is mounted from. */
 function patchFile() {
   const override = process.env.DSH_HANDOFF_TAKEOVER_FILE;
@@ -85,12 +116,7 @@ function shippedPlugins(generator, id) {
   return Array.isArray(parsed.plugins) ? parsed.plugins : undefined;
 }
 async function readPresets(ctx, generator) {
-  let service;
-  try {
-    service = ctx.get?.("agentPresets");
-  } catch {
-    return { presets: [], failures: [], reason: "agentPresets service unavailable" };
-  }
+  const service = readService(ctx, "agentPresets");
   if (service === undefined || typeof service.list !== "function") {
     return { presets: [], failures: [], reason: "agentPresets service has no list()" };
   }
@@ -144,6 +170,45 @@ async function readPresets(ctx, generator) {
   return { presets, failures };
 }
 
+/**
+ * Read the preset roster only once DSH has finished composing it.
+ *
+ * A profile bundle plugin's `apply()` runs as soon as its module is imported,
+ * while `@deepseek-ai/dsh-agent-preset` rows only register after they get the
+ * `agentPresets` service and finish mounting their child plugins. Reading the
+ * registry during apply therefore sees a partial roster — sometimes none,
+ * sometimes only whichever preset happened to finish first — and writing a
+ * takeover block from that snapshot leaves every other preset on native
+ * compaction. Waiting for the loader tree to settle (no pending imports or
+ * lifecycle tasks) is what makes the roster complete and deterministic.
+ *
+ * `loader.await()` must not run inside this plugin's own activation, or it
+ * would wait for itself; yielding to a macrotask first lets `apply()` return
+ * and our fiber settle. Hosts without a loader (tests, older runtimes) fall
+ * back to a single direct read.
+ */
+async function readSettledPresets(ctx, generator, { timeoutMs = SETTLE_TIMEOUT_MS } = {}) {
+  const loader = readService(ctx, "loader", false);
+  const canWait = loader !== undefined && typeof loader.await === "function";
+  if (!canWait) return await readPresets(ctx, generator);
+  await sleep(0);
+  let settled = false;
+  try {
+    settled = await settlesWithin(loader.await(), timeoutMs);
+  } catch { /* fall through to the bounded re-reads below */ }
+  let result = await readPresets(ctx, generator);
+  // The settled tree normally exposes the complete roster at once. If it was
+  // still assembling (or the wait timed out), give it a moment instead of
+  // baking a half-read roster into the block.
+  const delays = settled ? [100, 300, 900] : [200, 500, 1000, 2000];
+  for (const delay of delays) {
+    if (result.presets.length > 0 && result.failures.length === 0) break;
+    await sleep(delay);
+    result = await readPresets(ctx, generator);
+  }
+  return result;
+}
+
 /** Write the managed block, atomically, only when it actually changed. */
 function writeBlock(text, file) {
   const tmp = `${file}.tmp`;
@@ -169,7 +234,7 @@ export async function mountTakeover(ctx) {
     current = "";
   }
 
-  const { presets, failures = [], reason = "" } = await readPresets(ctx, generator);
+  const { presets, failures = [], reason = "" } = await readSettledPresets(ctx, generator);
   if (presets.length === 0) {
     // Nothing could be read: leave the file as it is rather than wiping the
     // shipped rows on a transient host failure.
@@ -269,7 +334,7 @@ export async function readTakenPresets() {
 export async function presetInventory(ctx, settings = {}) {
   const generator = await loadGenerator();
   const covered = new Set(await readTakenPresets());
-  const { presets, failures = [], reason = "" } = await readPresets(ctx, generator);
+  const { presets, failures = [], reason = "" } = await readSettledPresets(ctx, generator);
   const selected = new Set(Array.isArray(settings.presets) ? settings.presets : []);
   const global = settings.scope !== "preset";
   const enabled = settings.enabled !== false;

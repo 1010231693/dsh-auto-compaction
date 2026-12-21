@@ -215,6 +215,115 @@ test("readRowMaxTokens reads the cap from the shipped block only", async () => {
   assert.equal(await readRowMaxTokens(), undefined);
 });
 
+/* --- Boot race: the agentPresets roster is only complete after DSH's loader
+ * has mounted every preset row. A plugin apply() runs much earlier than that. --- */
+
+function presetService(presets) {
+  const byId = new Map(presets.map((preset) => [preset.id, preset]));
+  return {
+    list: async () => presets.map((preset) => ({
+      id: preset.id,
+      name: preset.label,
+      order: preset.order,
+      description: `预设 ${preset.id}`,
+    })),
+    readDocument: async (id) => {
+      const preset = byId.get(id);
+      return { agentPreset: preset.id, content: yaml.dump(preset.plugins, { noRefs: true, lineWidth: -1 }) };
+    },
+  };
+}
+
+test("a roster still assembling at apply() waits for the loader and takes over every preset", async () => {
+  writeFileSync(PATCH, SHIPPED, "utf8");
+  let settled = false;
+  let applyReturned = false;
+  let awaitedAfterApply = false;
+  const ctx = {
+    logger: { info() {}, warn() {} },
+    get(name) {
+      if (name === "loader") {
+        return {
+          await: async () => {
+            awaitedAfterApply = applyReturned;
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            settled = true;
+          },
+        };
+      }
+      if (name === "agentPresets") {
+        // Before the loader settles only one preset happens to be registered;
+        // reading now would bake an incomplete takeover block forever.
+        return presetService(settled ? PRESETS : PRESETS.filter((preset) => preset.id === "minimal"));
+      }
+      throw new Error(`unknown service ${name}`);
+    },
+  };
+  const pending = mountTakeover(ctx);
+  applyReturned = true;
+  const result = await pending;
+  assert.equal(awaitedAfterApply, true, "loader.await() ran inside apply(), which would deadlock on our own fiber");
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual(result.taken, ["standard", "minimal"], "the partial pre-settle roster was written instead of the full one");
+  assert.deepEqual(result.skipped, ["no-group"]);
+  const text = readFileSync(PATCH, "utf8");
+  assert.ok(text.includes("- id: preset-standard"));
+  assert.ok(text.includes("- id: preset-minimal"));
+});
+
+test("a presets service that only activates after the loader settles is waited for", async () => {
+  writeFileSync(PATCH, SHIPPED, "utf8");
+  let ready = false;
+  const ctx = {
+    logger: { info() {}, warn() {} },
+    get(name) {
+      if (name === "loader") return { await: async () => { ready = true; } };
+      if (name === "agentPresets") return ready ? presetService(PRESETS) : undefined;
+      throw new Error(`unknown service ${name}`);
+    },
+  };
+  const result = await mountTakeover(ctx);
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual(result.taken, ["standard", "minimal"]);
+});
+
+test("an empty roster right after settling is re-read instead of wiping the block", async () => {
+  writeFileSync(PATCH, SHIPPED, "utf8");
+  let calls = 0;
+  const ctx = {
+    logger: { info() {}, warn() {} },
+    get(name) {
+      if (name === "loader") return { await: async () => {} };
+      if (name === "agentPresets") {
+        calls += 1;
+        return presetService(calls === 1 ? [] : PRESETS);
+      }
+      throw new Error(`unknown service ${name}`);
+    },
+  };
+  const result = await mountTakeover(ctx);
+  assert.equal(result.ok, true, result.reason);
+  assert.ok(calls >= 2, "the empty first read should have been retried");
+  assert.deepEqual(result.taken, ["standard", "minimal"]);
+});
+
+test("a failing loader.await() still falls back to reading the roster", async () => {
+  writeFileSync(PATCH, SHIPPED, "utf8");
+  const ctx = {
+    logger: { info() {}, warn() {} },
+    get(name) {
+      if (name === "loader") return { await: async () => { throw new Error("loader busy"); } };
+      if (name === "agentPresets") return presetService(PRESETS);
+      throw new Error(`unknown service ${name}`);
+    },
+  };
+  const result = await mountTakeover(ctx);
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual(result.taken, ["standard", "minimal"]);
+});
+
+
+
 let failed = 0;
 for (const { name, fn } of cases) {
   try { await fn(); console.log(`ok   ${name}`); }
