@@ -18,14 +18,14 @@
 
 ## Compatibility
 
-- **DSH 0.3.x (0.3.0-rc.4 and later)**: uses the host `connection.fetch` gateway and bundle patch; no legacy transport bridge or manual switch.
+- **DSH 0.3.0+ (0.3.0-rc.4 and later, including 0.4+)**: uses the host `connection.fetch` gateway and bundle patch; no legacy transport bridge or manual switch.
 - **Node.js**: `^22.19.0 || >=24.0.0` (matches `engines.node`).
 
 ## Changelog
 
+- **0.7.2**: widens the DSH compatibility declaration to 0.3.0 and later (rc channels included), so upgrading DSH no longer disables the plugin as incompatible.
 - **0.7.1**: fixes startup only detecting some agent presets (for example seeing a custom preset but none of the built-in ones); the preset scope list now shows every preset DSH reports.
 - **0.7.0**: redesigned settings page with per-context-window compaction tiers; entering the page always refreshes the tiers against connected models so retired windows (such as a temporary 80K tier after restoring 800K) no longer linger, and all five timeline styles now apply to the Compaction tab.
-- **0.6.7**: fixes built-in presets getting stuck behind the takeover block after a DSH upgrade; the block now rebuilds from the current DSH preset declarations.
 
 ## Trigger formula
 
